@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowDownLeft, ArrowUpRight, Banknote, Loader2, ReceiptText, RefreshCw, type LucideIcon } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Banknote, Info, Loader2, Plus, ReceiptText, RefreshCw, type LucideIcon } from 'lucide-react';
 import AccountActions from '../../components/AccountActions';
+import RechargeSheet from '../../components/merchant/RechargeSheet';
 import FormMessage from '../../components/ui/FormMessage';
 import { useAuth } from '../../context/AuthContext';
 import { toMessage } from '../../lib/errors';
@@ -54,6 +55,7 @@ export default function WalletPage({ store }: { store: Store }) {
   const [entries, setEntries] = useState<StoreLedgerEntry[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [rechargeOpen, setRechargeOpen] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -90,7 +92,21 @@ export default function WalletPage({ store }: { store: Store }) {
         </p>
         <p className="relative mt-1 text-5xl font-extrabold tracking-tight">{formatINR(balance)}</p>
         <p className="relative mt-2 truncate text-sm font-medium text-emerald-50/90">{store.name}</p>
+        <button
+          type="button"
+          onClick={() => setRechargeOpen(true)}
+          className="relative mt-4 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-bold text-emerald-700 shadow-md transition-colors hover:bg-emerald-50"
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          Add Balance
+        </button>
       </div>
+
+      <p className="flex items-start gap-2 rounded-xl border border-slate-200/80 bg-white px-3 py-2.5 text-xs text-slate-600 shadow-sm">
+        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+        This balance pays BachatBox platform commissions. The fee for each order is deducted automatically when you
+        verify its pickup.
+      </p>
 
       {lowBalance && (
         <FormMessage tone="info">
@@ -143,6 +159,10 @@ export default function WalletPage({ store }: { store: Store }) {
       </div>
 
       <AccountActions />
+
+      {rechargeOpen && (
+        <RechargeSheet store={store} onClose={() => setRechargeOpen(false)} onRecharged={() => void load()} />
+      )}
     </section>
   );
 }

@@ -2,7 +2,13 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'r
 import { Camera, CheckCircle2, ImagePlus, Loader2, Package, RefreshCw, Tag as TagIcon } from 'lucide-react';
 import FormMessage from '../../components/ui/FormMessage';
 import TextField from '../../components/ui/TextField';
-import { DEAL_TAGS, DEAL_VALIDITY_HOURS, type DealTag, type DealValidityHours } from '../../lib/catalog';
+import {
+  DEAL_TAGS,
+  DEAL_VALIDITY_OPTIONS,
+  DEFAULT_DEAL_VALIDITY_MINUTES,
+  type DealTag,
+  type DealValidityMinutes,
+} from '../../lib/catalog';
 import { toMessage } from '../../lib/errors';
 import { discountPercent, formatINR, formatTime, roundMoney } from '../../lib/format';
 import { compressImage } from '../../lib/image';
@@ -33,7 +39,7 @@ export default function PostDealPage({ store, onViewDeals }: PostDealPageProps) 
   const [originalPrice, setOriginalPrice] = useState('');
   const [dealPrice, setDealPrice] = useState('');
   const [quantity, setQuantity] = useState('1');
-  const [validityHours, setValidityHours] = useState<DealValidityHours>(3);
+  const [validityMinutes, setValidityMinutes] = useState<DealValidityMinutes>(DEFAULT_DEAL_VALIDITY_MINUTES);
   const [tag, setTag] = useState<DealTag>(DEAL_TAGS[0]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -92,7 +98,7 @@ export default function PostDealPage({ store, onViewDeals }: PostDealPageProps) 
   const original = parseAmount(originalPrice);
   const deal = parseAmount(dealPrice);
   const discount = original !== null && deal !== null ? discountPercent(original, deal) : 0;
-  const pickupEndPreview = new Date(Date.now() + validityHours * 3_600_000).toISOString();
+  const pickupEndPreview = new Date(Date.now() + validityMinutes * 60_000).toISOString();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -122,7 +128,7 @@ export default function PostDealPage({ store, onViewDeals }: PostDealPageProps) 
         quantity_available: qty,
         tag,
         pickup_start: now.toISOString(),
-        pickup_end: new Date(now.getTime() + validityHours * 3_600_000).toISOString(),
+        pickup_end: new Date(now.getTime() + validityMinutes * 60_000).toISOString(),
         status: 'live',
       });
       setPostedDeal(created);
@@ -323,22 +329,22 @@ export default function PostDealPage({ store, onViewDeals }: PostDealPageProps) 
           <h2 className="text-xs font-bold uppercase tracking-wide text-slate-500">Pickup &amp; tag</h2>
           <fieldset>
             <legend className="mb-2 text-xs font-semibold text-slate-700">Pickup window</legend>
-            <div className="grid grid-cols-4 gap-2">
-              {DEAL_VALIDITY_HOURS.map((hours) => {
-                const selected = validityHours === hours;
+            <div className="grid grid-cols-6 gap-1.5">
+              {DEAL_VALIDITY_OPTIONS.map(({ minutes, label }) => {
+                const selected = validityMinutes === minutes;
                 return (
                   <button
-                    key={hours}
+                    key={minutes}
                     type="button"
                     aria-pressed={selected}
-                    onClick={() => setValidityHours(hours)}
+                    onClick={() => setValidityMinutes(minutes)}
                     className={`rounded-xl border py-2.5 text-sm font-bold transition-colors ${
                       selected
                         ? 'border-emerald-600 bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
                         : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-200 hover:bg-emerald-50'
                     }`}
                   >
-                    {hours}h
+                    {label}
                   </button>
                 );
               })}

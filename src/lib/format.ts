@@ -43,6 +43,14 @@ export function formatCountdown(iso: string, nowMs: number): string {
   return rest === 0 ? `Ends in ${hours}h` : `Ends in ${hours}h ${rest}m`;
 }
 
+/** "just now", "5 min ago", "2 h ago". */
+export function formatAgo(timestampMs: number, nowMs: number): string {
+  const minutes = Math.floor((nowMs - timestampMs) / 60_000);
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${minutes} min ago`;
+  return `${Math.floor(minutes / 60)} h ago`;
+}
+
 /** Rounds to paise to avoid floating-point drift in money maths. */
 export function roundMoney(amount: number): number {
   return Math.round(amount * 100) / 100;

@@ -23,6 +23,8 @@ jobs:
     env:
       VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
       VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+      # Optional repository variable (Settings → Secrets and variables → Actions → Variables).
+      VITE_PLATFORM_UPI_ID: ${{ vars.VITE_PLATFORM_UPI_ID }}
 
     steps:
       - name: Check out repository
@@ -62,23 +64,43 @@ jobs:
       - name: Add Android permissions
         run: node scripts/android-permissions.mjs
 
-      # Launcher icon + splash from the brand logo (@capacitor/assets "Easy Mode":
-      # one assets/icon.png generates both). A square public/icon.png (bag mark only)
-      # is preferred for the launcher icon; otherwise public/logo.png is used.
+      # Launcher icon + splash. scripts/brand-assets.mjs fails the build if public/logo.png
+      # is missing, then pads public/icon.png (square bag mark) / public/logo.png onto cream
+      # canvases for @capacitor/assets Custom Mode (icon-only, icon-foreground,
+      # icon-background, splash).
+      - name: Prepare icon and splash sources
+        run: npm run brand:assets
+
       - name: Generate app icon and splash
         run: |
-          if [ -f public/icon.png ]; then SOURCE=public/icon.png
-          elif [ -f public/logo.png ]; then SOURCE=public/logo.png
-          else
-            echo "::warning::No public/icon.png or public/logo.png. Keeping Capacitor's default icon and splash."
-            exit 0
-          fi
-          mkdir -p assets
-          cp "$SOURCE" assets/icon.png
-          npx --yes @capacitor/assets@3 generate --android \
+          RES=android/app/src/main/res
+          # Checksums of Capacitor's default icons, to prove they get replaced.
+          find "$RES" -path '*mipmap-*' -name 'ic_launcher*.png' -exec md5sum {} + | sort -k2 > /tmp/icons-before.txt
+          npx @capacitor/assets generate --android \
             --iconBackgroundColor '#FFFDF7' \
-            --splashBackgroundColor '#FFFDF7' \
-            --logoSplashScale 0.4
+            --splashBackgroundColor '#FFFDF7'
+
+      - name: Verify launcher icons
+        run: |
+          RES=android/app/src/main/res
+          status=0
+          for dpi in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            for name in ic_launcher ic_launcher_round ic_launcher_foreground ic_launcher_background; do
+              file="$RES/mipmap-$dpi/$name.png"
+              if [ ! -s "$file" ]; then
+                echo "::error::Missing $file"; status=1; continue
+              fi
+              if grep -q "$(md5sum "$file" | cut -d' ' -f1)" /tmp/icons-before.txt; then
+                echo "::error::$file is still Capacitor's default icon"; status=1
+              fi
+            done
+          done
+          if ! grep -q '@mipmap/ic_launcher_foreground' "$RES/mipmap-anydpi-v26/ic_launcher.xml"; then
+            echo "::error::Adaptive icon does not point at the generated foreground"; status=1
+          fi
+          [ -s "$RES/drawable/splash.png" ] || { echo "::error::Missing $RES/drawable/splash.png"; status=1; }
+          ls -l "$RES"/mipmap-xxxhdpi/ "$RES"/drawable/splash.png
+          exit $status
 
       - name: Sync Capacitor
         run: npx cap sync android

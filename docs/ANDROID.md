@@ -55,19 +55,30 @@ After changing web code, run `npm run cap:sync` and rebuild.
 
 ## App icon and splash screen
 
-`capacitor.config.ts` sets the app and splash background to `#FFFDF7` (warm cream).
+Brand files (both committed):
 
-CI generates the launcher icon and splash images with `@capacitor/assets` (Easy Mode):
-it copies a source image to `assets/icon.png` and runs
+| File | Used for |
+|---|---|
+| `public/logo.png` | Splash screen, and in-app logo. **Required**: the build fails without it. |
+| `public/icon.png` | Launcher icon. Square crop of just the bag mark. If missing, the full logo is used (with a warning). |
 
-```bash
-npx @capacitor/assets generate --android --iconBackgroundColor '#FFFDF7' --splashBackgroundColor '#FFFDF7' --logoSplashScale 0.4
-```
+CI runs `npm run brand:assets` (`scripts/brand-assets.mjs`), which pads those onto cream
+(`#FFFDF7`) canvases for `@capacitor/assets` Custom Mode:
 
-Source image, in order of preference:
+- `assets/icon-only.png`, `icon-foreground.png`, `icon-background.png` (1024×1024)
+- `assets/splash.png` (2732×2732, logo 1200px wide)
 
-1. `public/icon.png`: a square image of just the bag mark, at least 1024×1024. Best for the
-   launcher icon, because Android crops icons to a circle or rounded square.
-2. `public/logo.png`: the full logo with wordmark. Works, but text will be small on the home screen.
+Then it runs `npx @capacitor/assets generate --android --iconBackgroundColor '#FFFDF7' --splashBackgroundColor '#FFFDF7'`
+and a **Verify launcher icons** step fails the build if any `mipmap-*/ic_launcher*.png` is missing
+or still identical to Capacitor's default.
 
-If neither file is committed, the build keeps Capacitor's default icon and splash.
+To regenerate locally: `npm run brand:assets && npx @capacitor/assets generate --android`.
+
+**Still seeing the old icon on your phone?** Android caches launcher icons per app. Uninstall
+BachatBox first, then install the new APK.
+
+## UPI recharge (optional)
+
+Set the repository variable `VITE_PLATFORM_UPI_ID` (Settings → Secrets and variables → Actions →
+Variables) to BachatBox's UPI ID. The wallet's Add Balance sheet then shows UPI payment steps
+and an "Open UPI app" button. Without it, only the MVP test recharge is shown.

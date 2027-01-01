@@ -98,6 +98,18 @@ export type StoreLedgerEntry = {
   created_at: string | null;
 };
 
+/** Row returned by the admin_recent_ledger RPC (ledger entry + store name). */
+export type AdminLedgerRow = {
+  id: string;
+  store_id: string | null;
+  store_name: string | null;
+  order_id: string | null;
+  type: LedgerEntryType;
+  amount: number;
+  note: string | null;
+  created_at: string | null;
+};
+
 // ---------------------------------------------------------------------------
 // Insert / Update helpers
 // ---------------------------------------------------------------------------
@@ -230,6 +242,35 @@ export type Database = {
       verify_pickup: {
         Args: { p_store_id: string; p_pickup_code: string };
         Returns: Order;
+      };
+      // RPCs defined in supabase/admin_wallet.sql
+      is_admin: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
+      mvp_self_recharge: {
+        Args: { p_store_id: string; p_amount: number };
+        Returns: number;
+      };
+      admin_commission_total: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
+      admin_list_stores: {
+        Args: Record<PropertyKey, never>;
+        Returns: Store[];
+      };
+      admin_recent_ledger: {
+        Args: { p_limit?: number };
+        Returns: AdminLedgerRow[];
+      };
+      admin_recharge_store: {
+        Args: { p_store_id: string; p_amount: number };
+        Returns: number;
+      };
+      admin_set_store_verified: {
+        Args: { p_store_id: string; p_verified: boolean };
+        Returns: Store;
       };
     };
     Enums: { [_ in never]: never };
