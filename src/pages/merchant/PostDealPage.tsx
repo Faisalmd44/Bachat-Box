@@ -136,9 +136,11 @@ export default function PostDealPage({ store, onViewDeals }: PostDealPageProps) 
   if (postedDeal) {
     return (
       <section className="px-4 pt-10 text-center">
-        <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-400" aria-hidden="true" />
-        <h1 className="mt-4 text-xl font-bold text-white">Deal is live!</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-50">
+          <CheckCircle2 className="h-11 w-11 text-emerald-600" aria-hidden="true" />
+        </span>
+        <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-navy">Deal is live! 🎉</h1>
+        <p className="mt-1 text-sm text-slate-500">
           {postedDeal.title}: {postedDeal.quantity_available} × {formatINR(postedDeal.deal_price)}, pickup until{' '}
           {formatTime(postedDeal.pickup_end)}.
         </p>
@@ -146,14 +148,14 @@ export default function PostDealPage({ store, onViewDeals }: PostDealPageProps) 
           <button
             type="button"
             onClick={resetForm}
-            className="rounded-xl bg-orange-500 py-3 text-sm font-bold text-white hover:bg-orange-400"
+            className="rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700"
           >
             Post another
           </button>
           <button
             type="button"
             onClick={onViewDeals}
-            className="rounded-xl border border-slate-700 py-3 text-sm font-semibold text-slate-200 hover:border-slate-500"
+            className="rounded-xl border border-slate-200 bg-white py-3 text-sm font-semibold text-slate-700 shadow-sm hover:border-slate-300"
           >
             View active deals
           </button>
@@ -164,18 +166,18 @@ export default function PostDealPage({ store, onViewDeals }: PostDealPageProps) 
 
   return (
     <section className="px-4 pb-6 pt-5">
-      <h1 className="text-xl font-bold text-white">Post a Deal</h1>
-      <p className="mt-0.5 text-sm text-slate-400">Snap, price, post. Live in seconds.</p>
+      <h1 className="text-2xl font-extrabold tracking-tight text-navy">Post a Deal</h1>
+      <p className="mt-0.5 text-sm text-slate-500">Snap, price, post. Live in seconds.</p>
 
       <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
         {/* Photo */}
-        <div className="overflow-hidden rounded-2xl bg-slate-900 ring-1 ring-slate-800">
+        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
           {photo.status === 'empty' ? (
             <div className="grid grid-cols-2 gap-2 p-3">
               <button
                 type="button"
                 onClick={() => cameraInputRef.current?.click()}
-                className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-orange-500/50 bg-orange-500/5 py-8 text-sm font-semibold text-orange-500 hover:bg-orange-500/10"
+                className="flex flex-col items-center gap-2 rounded-xl border-2 border-dashed border-emerald-300 bg-emerald-50/60 py-8 text-sm font-bold text-emerald-700 transition-colors hover:bg-emerald-50"
               >
                 <Camera className="h-7 w-7" aria-hidden="true" />
                 Take photo
@@ -183,7 +185,7 @@ export default function PostDealPage({ store, onViewDeals }: PostDealPageProps) 
               <button
                 type="button"
                 onClick={() => galleryInputRef.current?.click()}
-                className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-slate-700 bg-slate-950 py-8 text-sm font-semibold text-slate-300 hover:border-slate-500"
+                className="flex flex-col items-center gap-2 rounded-xl border-2 border-dashed border-slate-200 bg-white py-8 text-sm font-bold text-slate-600 transition-colors hover:border-slate-300"
               >
                 <ImagePlus className="h-7 w-7" aria-hidden="true" />
                 Gallery
@@ -191,29 +193,29 @@ export default function PostDealPage({ store, onViewDeals }: PostDealPageProps) 
             </div>
           ) : (
             <div className="relative">
-              <img src={photo.previewUrl} alt="Deal preview" className="aspect-[4/3] w-full object-cover" />
-              <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-slate-950/90 to-transparent p-3">
-                <span className="flex items-center gap-1.5 text-xs font-medium">
+              <img src={photo.previewUrl} alt="Deal preview" className="aspect-[16/10] w-full bg-slate-100 object-cover" />
+              <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-navy/70 to-transparent p-3">
+                <span className="flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold shadow-sm">
                   {photo.status === 'uploading' && (
                     <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-400" aria-hidden="true" />
-                      <span className="text-amber-400">Uploading…</span>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-600" aria-hidden="true" />
+                      <span className="text-amber-700">Uploading…</span>
                     </>
                   )}
                   {photo.status === 'ready' && (
                     <>
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
-                      <span className="text-emerald-400">Uploaded</span>
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                      <span className="text-emerald-700">Uploaded</span>
                     </>
                   )}
-                  {photo.status === 'failed' && <span className="text-red-400">Upload failed</span>}
+                  {photo.status === 'failed' && <span className="text-red-600">Upload failed</span>}
                 </span>
                 <div className="flex gap-2">
                   {photo.status === 'failed' && (
                     <button
                       type="button"
                       onClick={() => void startUpload(photo.file, photo.previewUrl)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-slate-900/90 px-2.5 py-1.5 text-xs font-semibold text-slate-100"
+                      className="inline-flex items-center gap-1 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-navy shadow-sm"
                     >
                       <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                       Retry
@@ -222,7 +224,7 @@ export default function PostDealPage({ store, onViewDeals }: PostDealPageProps) 
                   <button
                     type="button"
                     onClick={() => cameraInputRef.current?.click()}
-                    className="rounded-lg bg-slate-900/90 px-2.5 py-1.5 text-xs font-semibold text-slate-100"
+                    className="rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-navy shadow-sm"
                   >
                     Retake
                   </button>
@@ -230,7 +232,7 @@ export default function PostDealPage({ store, onViewDeals }: PostDealPageProps) 
               </div>
             </div>
           )}
-          {photo.status === 'failed' && <p className="px-3 pb-3 pt-2 text-xs text-red-400">{photo.message}</p>}
+          {photo.status === 'failed' && <p className="px-3 pb-3 pt-2 text-xs text-red-600">{photo.message}</p>}
           <input
             ref={cameraInputRef}
             type="file"
@@ -242,7 +244,9 @@ export default function PostDealPage({ store, onViewDeals }: PostDealPageProps) 
           <input ref={galleryInputRef} type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
         </div>
 
-        <div className="space-y-4 rounded-2xl bg-slate-900 p-4 ring-1 ring-slate-800">
+        {/* What */}
+        <div className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-slate-500">What's the deal?</h2>
           <TextField
             id="deal-title"
             label="Title"
@@ -253,7 +257,23 @@ export default function PostDealPage({ store, onViewDeals }: PostDealPageProps) 
             onChange={(e) => setTitle(e.target.value)}
             required
           />
+          <TextField
+            id="quantity"
+            label="Quantity available"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={MAX_QUANTITY}
+            step={1}
+            value={quantity}
+            onChange={(e) => setQuantity(e.target.value)}
+            required
+          />
+        </div>
 
+        {/* Pricing */}
+        <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-slate-500">Pricing</h2>
           <div className="grid grid-cols-2 gap-3">
             <TextField
               id="original-price"
@@ -268,41 +288,41 @@ export default function PostDealPage({ store, onViewDeals }: PostDealPageProps) 
               onChange={(e) => setOriginalPrice(e.target.value)}
               required
             />
-            <TextField
-              id="deal-price"
-              label="Deal price"
-              prefix="₹"
-              type="number"
-              inputMode="decimal"
-              min={1}
-              step="0.01"
-              placeholder="99"
-              value={dealPrice}
-              onChange={(e) => setDealPrice(e.target.value)}
-              required
-            />
+            <div className="relative">
+              <TextField
+                id="deal-price"
+                label="Deal price"
+                prefix="₹"
+                type="number"
+                inputMode="decimal"
+                min={1}
+                step="0.01"
+                placeholder="99"
+                value={dealPrice}
+                onChange={(e) => setDealPrice(e.target.value)}
+                required
+                className="font-bold"
+              />
+              {discount > 0 && (
+                <span className="absolute right-0 top-0 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-extrabold text-navy">
+                  {discount}% OFF
+                </span>
+              )}
+            </div>
           </div>
           {discount > 0 && (
-            <p className="-mt-2 text-xs font-semibold text-amber-400">
-              {discount}% off · customer saves {formatINR(roundMoney((original ?? 0) - (deal ?? 0)))}
+            <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
+              Customer saves <span className="font-bold">{formatINR(roundMoney((original ?? 0) - (deal ?? 0)))}</span> on
+              this box.
             </p>
           )}
+        </div>
 
-          <TextField
-            id="quantity"
-            label="Quantity available"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={MAX_QUANTITY}
-            step={1}
-            value={quantity}
-            onChange={(e) => setQuantity(e.target.value)}
-            required
-          />
-
+        {/* Pickup & tag */}
+        <div className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-slate-500">Pickup &amp; tag</h2>
           <fieldset>
-            <legend className="mb-2 text-xs font-medium text-slate-300">Pickup window</legend>
+            <legend className="mb-2 text-xs font-semibold text-slate-700">Pickup window</legend>
             <div className="grid grid-cols-4 gap-2">
               {DEAL_VALIDITY_HOURS.map((hours) => {
                 const selected = validityHours === hours;
@@ -312,10 +332,10 @@ export default function PostDealPage({ store, onViewDeals }: PostDealPageProps) 
                     type="button"
                     aria-pressed={selected}
                     onClick={() => setValidityHours(hours)}
-                    className={`rounded-xl border py-2.5 text-sm font-semibold transition-colors ${
+                    className={`rounded-xl border py-2.5 text-sm font-bold transition-colors ${
                       selected
-                        ? 'border-orange-500 bg-orange-500 text-white'
-                        : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-600'
+                        ? 'border-emerald-600 bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-200 hover:bg-emerald-50'
                     }`}
                   >
                     {hours}h
@@ -327,7 +347,7 @@ export default function PostDealPage({ store, onViewDeals }: PostDealPageProps) 
           </fieldset>
 
           <fieldset>
-            <legend className="mb-2 flex items-center gap-1 text-xs font-medium text-slate-300">
+            <legend className="mb-2 flex items-center gap-1 text-xs font-semibold text-slate-700">
               <TagIcon className="h-3 w-3" aria-hidden="true" />
               Tag
             </legend>
@@ -342,8 +362,8 @@ export default function PostDealPage({ store, onViewDeals }: PostDealPageProps) 
                     onClick={() => setTag(option)}
                     className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                       selected
-                        ? 'border-amber-400 bg-amber-400/15 text-amber-400'
-                        : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-600'
+                        ? 'border-amber-500 bg-amber-50 text-amber-800'
+                        : 'border-slate-200 bg-white text-slate-600 hover:border-amber-200'
                     }`}
                   >
                     {option}
@@ -359,7 +379,7 @@ export default function PostDealPage({ store, onViewDeals }: PostDealPageProps) 
         <button
           type="submit"
           disabled={submitting || photo.status === 'uploading'}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 py-3.5 text-base font-bold text-white shadow-lg shadow-orange-500/20 transition-colors hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-base font-bold text-white shadow-md shadow-emerald-600/20 transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
           {photo.status === 'uploading' ? 'Uploading photo…' : 'Post Deal'}

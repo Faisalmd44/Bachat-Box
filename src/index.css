@@ -1,5 +1,11 @@
 @import 'tailwindcss';
 
+/* Brand tokens: use as bg-cream, text-navy, etc. */
+@theme {
+  --color-cream: #fffdf7;
+  --color-navy: #0b1f33;
+}
+
 @layer base {
   html,
   body,
@@ -8,7 +14,7 @@
   }
 
   body {
-    @apply bg-slate-950 text-slate-100;
+    @apply bg-cream text-navy;
     font-family:
       ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
     -webkit-tap-highlight-color: transparent;

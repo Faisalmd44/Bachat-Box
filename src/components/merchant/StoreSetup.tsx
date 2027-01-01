@@ -10,6 +10,13 @@ import TextField from '../ui/TextField';
 
 type Coordinates = { lat: number; lng: number; accuracy: number };
 
+const CATEGORY_EMOJI: Record<StoreCategory, string> = {
+  bakery: '🥐',
+  kirana: '🧺',
+  cloud_kitchen: '🍱',
+  dairy: '🥛',
+};
+
 const UPI_ID_PATTERN = /^[a-zA-Z0-9._-]{2,256}@[a-zA-Z]{2,64}$/;
 
 function stripIndianPrefix(phone: string | null): string {
@@ -117,125 +124,138 @@ export default function StoreSetup() {
   return (
     <section className="px-4 pb-8 pt-6">
       <div className="mb-5 flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-500/10 ring-1 ring-orange-500/30">
-          <StoreIcon className="h-5 w-5 text-orange-500" aria-hidden="true" />
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 ring-1 ring-emerald-200">
+          <StoreIcon className="h-5 w-5 text-emerald-600" aria-hidden="true" />
         </div>
         <div>
-          <h1 className="text-xl font-bold text-white">Set up your store</h1>
-          <p className="text-sm text-slate-400">One minute, then you can post your first deal.</p>
+          <h1 className="text-2xl font-extrabold tracking-tight text-navy">Set up your store</h1>
+          <p className="text-sm text-slate-500">One minute, then you can post your first deal.</p>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-4 rounded-2xl bg-slate-900 p-4 ring-1 ring-slate-800">
-        <TextField
-          id="store-name"
-          label="Store name"
-          icon={StoreIcon}
-          placeholder="Sharma Bakers"
-          autoComplete="organization"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          disabled={fieldsDisabled}
-          required
-        />
-
-        <fieldset disabled={fieldsDisabled}>
-          <legend className="mb-2 text-xs font-medium text-slate-300">Category</legend>
-          <div className="grid grid-cols-2 gap-2">
-            {STORE_CATEGORIES.map((option) => {
-              const selected = category === option.value;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => setCategory(option.value)}
-                  className={`rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors disabled:opacity-60 ${
-                    selected
-                      ? 'border-orange-500 bg-orange-500/10 text-white'
-                      : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-600'
-                  }`}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
-
-        <TextField
-          id="store-phone"
-          label="Store phone"
-          icon={Phone}
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          placeholder="98765 43210"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          disabled={fieldsDisabled}
-          required
-        />
-
-        <div>
-          <label htmlFor="store-address" className="mb-1.5 block text-xs font-medium text-slate-300">
-            Address
-          </label>
-          <textarea
-            id="store-address"
-            rows={2}
-            autoComplete="street-address"
-            placeholder="Shop 4, MG Road, near City Mall"
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        {/* Store details */}
+        <div className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-slate-500">Store details</h2>
+          <TextField
+            id="store-name"
+            label="Store name"
+            icon={StoreIcon}
+            placeholder="Sharma Bakers"
+            autoComplete="organization"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
             disabled={fieldsDisabled}
             required
-            className="w-full resize-none rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-3 text-sm text-slate-100 placeholder:text-slate-600 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500 disabled:opacity-60"
+          />
+
+          <fieldset disabled={fieldsDisabled}>
+            <legend className="mb-2 text-xs font-semibold text-slate-700">Category</legend>
+            <div className="grid grid-cols-2 gap-2.5">
+              {STORE_CATEGORIES.map((option) => {
+                const selected = category === option.value;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setCategory(option.value)}
+                    className={`flex flex-col items-center gap-1 rounded-2xl border px-3 py-3.5 text-sm font-semibold transition-all disabled:opacity-60 ${
+                      selected
+                        ? 'border-emerald-600 bg-emerald-50 text-emerald-800 ring-2 ring-emerald-600/20'
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-200 hover:bg-emerald-50/50'
+                    }`}
+                  >
+                    <span className="text-2xl" aria-hidden="true">
+                      {CATEGORY_EMOJI[option.value]}
+                    </span>
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+        </div>
+
+        {/* Contact & payments */}
+        <div className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-slate-500">Contact &amp; payments</h2>
+          <TextField
+            id="store-phone"
+            label="Store phone"
+            icon={Phone}
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="98765 43210"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            disabled={fieldsDisabled}
+            required
+          />
+          <TextField
+            id="store-upi"
+            label="UPI ID (optional)"
+            icon={Wallet}
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            placeholder="yourstore@okaxis"
+            value={upiId}
+            onChange={(e) => setUpiId(e.target.value)}
+            disabled={fieldsDisabled}
+            hint="Used later for online payments and payouts."
           />
         </div>
 
-        <TextField
-          id="store-upi"
-          label="UPI ID (optional)"
-          icon={Wallet}
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          placeholder="yourstore@okaxis"
-          value={upiId}
-          onChange={(e) => setUpiId(e.target.value)}
-          disabled={fieldsDisabled}
-          hint="Used later for online payments and payouts."
-        />
+        {/* Location */}
+        <div className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-slate-500">Location</h2>
+          <div>
+            <label htmlFor="store-address" className="mb-1.5 block text-xs font-semibold text-slate-700">
+              Address
+            </label>
+            <textarea
+              id="store-address"
+              rows={2}
+              autoComplete="street-address"
+              placeholder="Shop 4, MG Road, near City Mall"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              disabled={fieldsDisabled}
+              required
+              className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-navy shadow-sm placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-600/15 disabled:bg-slate-50 disabled:opacity-70"
+            />
+          </div>
 
-        <div>
-          <p className="mb-1.5 text-xs font-medium text-slate-300">Store location</p>
-          <button
-            type="button"
-            onClick={requestLocation}
-            disabled={locating || fieldsDisabled}
-            className={`flex w-full items-center justify-center gap-2 rounded-xl border py-3 text-sm font-semibold transition-colors disabled:opacity-60 ${
-              location
-                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
-                : 'border-amber-400/40 bg-amber-400/10 text-amber-400 hover:bg-amber-400/15'
-            }`}
-          >
-            {locating ? (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            ) : location ? (
-              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <LocateFixed className="h-4 w-4" aria-hidden="true" />
+          <div>
+            <button
+              type="button"
+              onClick={requestLocation}
+              disabled={locating || fieldsDisabled}
+              className={`flex w-full items-center justify-center gap-2 rounded-xl border py-3 text-sm font-semibold transition-colors disabled:opacity-60 ${
+                location
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                  : 'border-emerald-600 bg-white text-emerald-700 hover:bg-emerald-50'
+              }`}
+            >
+              {locating ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : location ? (
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <LocateFixed className="h-4 w-4" aria-hidden="true" />
+              )}
+              {locating ? 'Getting location…' : location ? 'Location captured. Tap to update' : 'Use Current Location'}
+            </button>
+            {location && (
+              <p className="mt-1.5 flex items-center gap-1 text-[11px] text-slate-500">
+                <MapPin className="h-3 w-3" aria-hidden="true" />
+                {location.lat.toFixed(5)}, {location.lng.toFixed(5)} (±{Math.round(location.accuracy)} m)
+              </p>
             )}
-            {locating ? 'Getting location…' : location ? 'Location captured. Tap to update' : 'Use Current Location'}
-          </button>
-          {location && (
-            <p className="mt-1.5 flex items-center gap-1 text-[11px] text-slate-500">
-              <MapPin className="h-3 w-3" aria-hidden="true" />
-              {location.lat.toFixed(5)}, {location.lng.toFixed(5)} (±{Math.round(location.accuracy)} m)
-            </p>
-          )}
-          {locationError && <p className="mt-1.5 text-xs text-red-400">{locationError}</p>}
+            {locationError && <p className="mt-1.5 text-xs text-red-600">{locationError}</p>}
+          </div>
         </div>
 
         {error && <FormMessage tone="error">{error}</FormMessage>}
@@ -243,7 +263,7 @@ export default function StoreSetup() {
         <button
           type="submit"
           disabled={submitting}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 py-3 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition-colors hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
           {storeCreated ? 'Continue' : 'Create store'}

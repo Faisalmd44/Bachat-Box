@@ -85,12 +85,12 @@ export default function AuthPage() {
   }
 
   return (
-    <main className="flex min-h-dvh flex-col items-center bg-slate-950 px-5 pb-10 pt-[max(2.5rem,env(safe-area-inset-top))]">
+    <main className="flex min-h-dvh flex-col items-center bg-cream px-5 pb-10 pt-[max(2.5rem,env(safe-area-inset-top))]">
       <BachatBoxLogo size="lg" showTagline className="mb-8" />
 
-      <div className="w-full max-w-sm rounded-3xl bg-slate-900 p-5 shadow-xl shadow-black/30 ring-1 ring-slate-800">
+      <div className="w-full max-w-sm rounded-3xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/60">
         {/* Login / Sign up toggle */}
-        <div role="tablist" aria-label="Authentication mode" className="mb-5 grid grid-cols-2 rounded-xl bg-slate-950 p-1">
+        <div role="tablist" aria-label="Authentication mode" className="mb-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
           {(['login', 'signup'] as const).map((value) => (
             <button
               key={value}
@@ -99,7 +99,7 @@ export default function AuthPage() {
               aria-selected={mode === value}
               onClick={() => switchMode(value)}
               className={`rounded-lg py-2 text-sm font-semibold transition-colors ${
-                mode === value ? 'bg-orange-500 text-white' : 'text-slate-400 hover:text-slate-200'
+                mode === value ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-500 hover:text-navy'
               }`}
             >
               {value === 'login' ? 'Log in' : 'Sign up'}
@@ -110,7 +110,7 @@ export default function AuthPage() {
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           {isSignup && (
             <fieldset>
-              <legend className="mb-2 text-xs font-medium text-slate-300">I am a</legend>
+              <legend className="mb-2 text-xs font-semibold text-slate-700">I am a</legend>
               <div className="grid grid-cols-2 gap-2">
                 {ROLE_OPTIONS.map(({ role: optionRole, label, hint, icon: Icon }) => {
                   const selected = role === optionRole;
@@ -122,13 +122,13 @@ export default function AuthPage() {
                       onClick={() => setRole(optionRole)}
                       className={`flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition-colors ${
                         selected
-                          ? 'border-orange-500 bg-orange-500/10'
-                          : 'border-slate-700 bg-slate-950 hover:border-slate-600'
+                          ? 'border-emerald-600 bg-emerald-50 ring-2 ring-emerald-600/20'
+                          : 'border-slate-200 bg-white hover:border-emerald-200 hover:bg-emerald-50/50'
                       }`}
                     >
-                      <Icon className={`h-5 w-5 ${selected ? 'text-orange-500' : 'text-slate-400'}`} aria-hidden="true" />
-                      <span className={`text-sm font-semibold ${selected ? 'text-white' : 'text-slate-200'}`}>{label}</span>
-                      <span className="text-[11px] leading-tight text-slate-400">{hint}</span>
+                      <Icon className={`h-5 w-5 ${selected ? 'text-emerald-600' : 'text-slate-500'}`} aria-hidden="true" />
+                      <span className={`text-sm font-semibold ${selected ? 'text-navy' : 'text-slate-700'}`}>{label}</span>
+                      <span className="text-[11px] leading-tight text-slate-500">{hint}</span>
                     </button>
                   );
                 })}
@@ -192,7 +192,7 @@ export default function AuthPage() {
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="rounded-lg p-2 text-slate-500 hover:text-slate-300"
+                className="rounded-lg p-2 text-slate-400 hover:text-navy"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
               </button>
@@ -205,7 +205,7 @@ export default function AuthPage() {
           <button
             type="submit"
             disabled={submitting || email.trim() === '' || password === ''}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 py-3 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition-colors hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
             {isSignup ? (role === 'merchant' ? 'Create store partner account' : 'Create account') : 'Log in'}
