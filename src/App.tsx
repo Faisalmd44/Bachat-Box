@@ -5,6 +5,7 @@ import BachatBoxLogo from './components/BachatBoxLogo';
 import BottomNav from './components/BottomNav';
 import StoreSetup from './components/merchant/StoreSetup';
 import SplashScreen from './components/SplashScreen';
+import { useAdminMode } from './context/AdminModeContext';
 import { useAuth } from './context/AuthContext';
 import {
   CUSTOMER_TABS,
@@ -14,6 +15,7 @@ import {
   type CustomerTab,
   type MerchantTab,
 } from './lib/navigation';
+import AdminPage from './pages/admin/AdminPage';
 import AuthPage from './pages/AuthPage';
 import LiveDealsPage from './pages/customer/LiveDealsPage';
 import MyPickupsPage from './pages/customer/MyPickupsPage';
@@ -108,11 +110,13 @@ function AccountErrorScreen({ message }: { message: string }) {
 
 export default function App() {
   const { session, profile, initializing, accountLoading, accountError } = useAuth();
+  const { adminOpen, closeAdmin } = useAdminMode();
 
   if (initializing) return <SplashScreen />;
   if (!session) return <AuthPage />;
   if (accountError) return <AccountErrorScreen message={accountError} />;
   if (accountLoading || !profile) return <SplashScreen />;
+  if (adminOpen) return <AdminPage onClose={closeAdmin} />;
 
   return (
     <div className="flex min-h-dvh flex-col bg-cream">

@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Leaf, Loader2, LocateOff, MapPin, Package, RefreshCw, Timer } from 'lucide-react';
+import { Leaf, Loader2, LocateOff, MapPin, Navigation, Package, RefreshCw, Timer } from 'lucide-react';
 import PickupPassModal from '../../components/customer/PickupPassModal';
 import FormMessage from '../../components/ui/FormMessage';
 import type { StoreCategory } from '../../lib/catalog';
 import { fetchFeedDeals, reserveDeal, type FeedDeal } from '../../lib/customerApi';
 import { toMessage } from '../../lib/errors';
 import { discountPercent, formatCountdown, formatINR, formatPickupTime, roundMoney } from '../../lib/format';
-import { formatKm, haversineKm } from '../../lib/geo';
+import { directionsUrl, formatKm, haversineKm } from '../../lib/geo';
 import { useCurrentPosition } from '../../lib/useCurrentPosition';
 import { useNow } from '../../lib/useNow';
 import type { Order } from '../../types/database';
@@ -78,11 +78,23 @@ function DealCard({ item: { deal, distanceKm }, now, reserving, disabled, onRese
       <div className="p-4">
         <h2 className="text-base font-bold leading-snug text-navy">{deal.title}</h2>
         {store && (
-          <p className="mt-1 flex items-center gap-1 text-sm text-slate-500">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
-            <span className="truncate font-medium text-slate-700">{store.name}</span>
-            {distanceKm !== null && <span className="shrink-0">• {formatKm(distanceKm)}</span>}
-          </p>
+          <div className="mt-1 flex items-center justify-between gap-2">
+            <p className="flex min-w-0 items-center gap-1 text-sm text-slate-500">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+              <span className="truncate font-medium text-slate-700">{store.name}</span>
+              {distanceKm !== null && <span className="shrink-0">• {formatKm(distanceKm)}</span>}
+            </p>
+            <a
+              href={directionsUrl(store)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Directions to ${store.name}`}
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-700 shadow-sm transition-colors hover:border-emerald-200 hover:bg-emerald-50"
+            >
+              <Navigation className="h-3 w-3" aria-hidden="true" />
+              Directions
+            </a>
+          </div>
         )}
 
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
@@ -169,7 +181,7 @@ export default function LiveDealsPage({ onViewPickups }: LiveDealsPageProps) {
     void load();
   }, [load]);
 
-  const userPosition = location.status === 'ready' ? location.position : null;
+  const userPosition = location.fix?.position ?? null;
 
   // Filter by category, then nearest first when we know where the user is
   // (otherwise keep the server order: pickup window ending soonest first).
@@ -254,10 +266,10 @@ export default function LiveDealsPage({ onViewPickups }: LiveDealsPageProps) {
         })}
       </div>
 
-      {location.status === 'unavailable' && (
+      {location.status === 'unavailable' && !location.fix && (
         <button
           type="button"
-          onClick={location.retry}
+          onClick={location.refresh}
           className="mx-4 mt-3 inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-emerald-700"
         >
           <LocateOff className="h-3.5 w-3.5" aria-hidden="true" />

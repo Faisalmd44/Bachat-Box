@@ -107,3 +107,14 @@ export async function fetchLedger(storeId: string): Promise<StoreLedgerEntry[]> 
   if (error) throw error;
   return data;
 }
+
+/**
+ * MVP testing only: credits the merchant's own wallet via the `mvp_self_recharge`
+ * RPC (supabase/admin_wallet.sql), which also writes a wallet_recharge ledger row.
+ * Returns the new balance.
+ */
+export async function selfRechargeForTesting(storeId: string, amount: number): Promise<number> {
+  const { data, error } = await supabase.rpc('mvp_self_recharge', { p_store_id: storeId, p_amount: amount });
+  if (error) throw error;
+  return data;
+}

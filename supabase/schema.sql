@@ -96,6 +96,9 @@ create table store_ledger (
 --   * stores:       SELECT name, address, lat, lng, category for any store with deals
 --   * orders:       SELECT rows where customer_id = auth.uid()
 --
+-- Wallet recharges and the admin dashboard use SECURITY DEFINER RPCs in
+-- supabase/admin_wallet.sql (admin rights come from public.app_admins).
+--
 -- No longer needed since the RPCs (safe to drop or narrow):
 --   * customers: UPDATE on deals, INSERT on orders
 --   * merchants: UPDATE on orders, INSERT on store_ledger, UPDATE on stores.wallet_balance

@@ -21,7 +21,16 @@ export const DEAL_TAGS = ['Fresh Surplus', 'Night Saver', 'Near Expiry (Sealed)'
 
 export type DealTag = (typeof DEAL_TAGS)[number];
 
-/** Hours from "now" until deals.pickup_end. */
-export const DEAL_VALIDITY_HOURS = [2, 3, 6, 12] as const;
+/** Pickup windows offered on Post Deal, in minutes from "now" until deals.pickup_end. */
+export const DEAL_VALIDITY_OPTIONS = [
+  { minutes: 30, label: '30m' },
+  { minutes: 60, label: '1h' },
+  { minutes: 120, label: '2h' },
+  { minutes: 180, label: '3h' },
+  { minutes: 360, label: '6h' },
+  { minutes: 720, label: '12h' },
+] as const;
 
-export type DealValidityHours = (typeof DEAL_VALIDITY_HOURS)[number];
+export type DealValidityMinutes = (typeof DEAL_VALIDITY_OPTIONS)[number]['minutes'];
+
+export const DEFAULT_DEAL_VALIDITY_MINUTES: DealValidityMinutes = 180;
