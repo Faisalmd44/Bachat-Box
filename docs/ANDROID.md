@@ -76,9 +76,3 @@ To regenerate locally: `npm run brand:assets && npx @capacitor/assets generate -
 
 **Still seeing the old icon on your phone?** Android caches launcher icons per app. Uninstall
 BachatBox first, then install the new APK.
-
-## UPI recharge (optional)
-
-Set the repository variable `VITE_PLATFORM_UPI_ID` (Settings → Secrets and variables → Actions →
-Variables) to BachatBox's UPI ID. The wallet's Add Balance sheet then shows UPI payment steps
-and an "Open UPI app" button. Without it, only the MVP test recharge is shown.

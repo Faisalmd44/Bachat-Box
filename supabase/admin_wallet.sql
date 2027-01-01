@@ -81,31 +81,7 @@ end;
 $$;
 
 
--- -----------------------------------------------------------------------------
--- mvp_self_recharge(p_store_id, p_amount)
--- TESTING ONLY: lets a merchant top up their own wallet without paying, so
--- recharges can be tested end-to-end. Limited to ₹200 / ₹500 / ₹1,000.
--- Remove before launch:  drop function public.mvp_self_recharge(uuid, numeric);
--- -----------------------------------------------------------------------------
-create or replace function public.mvp_self_recharge(p_store_id uuid, p_amount numeric)
-returns numeric
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  if auth.uid() is null then
-    raise exception 'Please log in.' using errcode = '42501';
-  end if;
-  if not exists (select 1 from public.stores where id = p_store_id and owner_id = auth.uid()) then
-    raise exception 'Store not found, or it is not yours.' using errcode = '42501';
-  end if;
-  if p_amount not in (200, 500, 1000) then
-    raise exception 'Test recharges are limited to ₹200, ₹500 or ₹1,000.' using errcode = '22023';
-  end if;
-  return public._credit_store_wallet(p_store_id, p_amount, 'Test recharge (MVP self-service)');
-end;
-$$;
+-- mvp_self_recharge (free test top-ups) was removed for launch; see launch_prep.sql.
 
 
 -- -----------------------------------------------------------------------------
@@ -216,7 +192,6 @@ revoke all on function public._require_admin() from public, anon, authenticated;
 revoke all on function public._credit_store_wallet(uuid, numeric, text) from public, anon, authenticated;
 
 revoke all on function public.is_admin() from public, anon;
-revoke all on function public.mvp_self_recharge(uuid, numeric) from public, anon;
 revoke all on function public.admin_commission_total() from public, anon;
 revoke all on function public.admin_list_stores() from public, anon;
 revoke all on function public.admin_recent_ledger(int) from public, anon;
@@ -224,7 +199,6 @@ revoke all on function public.admin_recharge_store(uuid, numeric) from public, a
 revoke all on function public.admin_set_store_verified(uuid, boolean) from public, anon;
 
 grant execute on function public.is_admin() to authenticated;
-grant execute on function public.mvp_self_recharge(uuid, numeric) to authenticated;
 grant execute on function public.admin_commission_total() to authenticated;
 grant execute on function public.admin_list_stores() to authenticated;
 grant execute on function public.admin_recent_ledger(int) to authenticated;

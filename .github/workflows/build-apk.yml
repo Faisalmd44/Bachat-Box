@@ -23,8 +23,6 @@ jobs:
     env:
       VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
       VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-      # Optional repository variable (Settings → Secrets and variables → Actions → Variables).
-      VITE_PLATFORM_UPI_ID: ${{ vars.VITE_PLATFORM_UPI_ID }}
 
     steps:
       - name: Check out repository

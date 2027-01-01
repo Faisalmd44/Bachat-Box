@@ -20,6 +20,9 @@ Run these once in the Supabase SQL editor, in order:
    as an admin with the `insert into public.app_admins ...` snippet at the bottom of that file.
 3. `supabase/admin_v2.sql`: admin dashboard v2 (wallet adjustments, commission settings, store
    pause, deal/order moderation). Also replaces `reserve_deal` so the fee follows the settings.
+4. `supabase/launch_prep.sql`: launch changes. Removes the free test recharge, gives new stores a
+   ₹200 welcome credit, makes faisalmd44@gmail.com an admin, and adds UPI recharge requests.
+   Then set your real UPI ID in Admin → Platform Settings.
 
 Put the brand logo at `public/logo.png`. Until it exists, `BachatBoxLogo` shows a text wordmark.
 
@@ -41,6 +44,7 @@ supabase/
   functions.sql reserve_deal / verify_pickup RPCs (run in SQL editor)
   admin_wallet.sql admin dashboard + wallet recharge RPCs (run in SQL editor)
   admin_v2.sql     settings, store pause, moderation RPCs (run in SQL editor)
+  launch_prep.sql  welcome credit, UPI recharge requests, admin bootstrap (run in SQL editor)
 scripts/
   android-permissions.mjs  adds camera/location permissions to the Android manifest
   brand-assets.mjs         builds icon/splash sources from public/logo.png + public/icon.png

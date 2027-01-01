@@ -1,5 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowDownLeft, ArrowUpRight, Banknote, Info, Loader2, Plus, ReceiptText, RefreshCw, type LucideIcon } from 'lucide-react';
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  Banknote,
+  Gift,
+  Info,
+  Loader2,
+  Plus,
+  ReceiptText,
+  RefreshCw,
+  type LucideIcon,
+} from 'lucide-react';
 import AccountActions from '../../components/AccountActions';
 import RechargeSheet from '../../components/merchant/RechargeSheet';
 import FormMessage from '../../components/ui/FormMessage';
@@ -22,8 +33,22 @@ const ENTRY_DISPLAY: Record<LedgerEntryType, { label: string; icon: LucideIcon; 
   payout: { label: 'Payout', icon: ArrowUpRight, credit: false },
 };
 
+/** Written by the stores_welcome_credit trigger (supabase/launch_prep.sql). */
+const WELCOME_NOTE = 'Welcome bonus credit';
+const WELCOME_CREDIT = 200;
+/** How long the welcome banner stays on the wallet after the store is created. */
+const WELCOME_BANNER_DAYS = 14;
+
+function isWelcomeCredit(entry: StoreLedgerEntry): boolean {
+  return entry.type === 'wallet_recharge' && entry.note === WELCOME_NOTE;
+}
+
 function LedgerRow({ entry }: { entry: StoreLedgerEntry }) {
-  const { label, icon: Icon, credit } = ENTRY_DISPLAY[entry.type];
+  const welcome = isWelcomeCredit(entry);
+  const display = ENTRY_DISPLAY[entry.type];
+  const { credit } = display;
+  const label = welcome ? 'Welcome bonus' : display.label;
+  const Icon = welcome ? Gift : display.icon;
   const amount = Math.abs(entry.amount);
 
   return (
@@ -78,6 +103,8 @@ export default function WalletPage({ store }: { store: Store }) {
 
   const balance = store.wallet_balance ?? 0;
   const lowBalance = balance < LOW_BALANCE_THRESHOLD;
+  const storeAgeDays = store.created_at ? (Date.now() - new Date(store.created_at).getTime()) / 86_400_000 : Infinity;
+  const showWelcome = storeAgeDays <= WELCOME_BANNER_DAYS && (entries ?? []).some(isWelcomeCredit);
 
   return (
     <section className="space-y-4 px-4 pb-6 pt-5">
@@ -107,6 +134,16 @@ export default function WalletPage({ store }: { store: Store }) {
         This balance pays BachatBox platform commissions. The fee for each order is deducted automatically when you
         verify its pickup.
       </p>
+
+      {showWelcome && (
+        <p className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs text-emerald-800">
+          <Gift className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+          <span>
+            <span className="font-bold">Welcome to BachatBox!</span> We added {formatINR(WELCOME_CREDIT)} free starter
+            credit to cover your first commissions.
+          </span>
+        </p>
+      )}
 
       {lowBalance && (
         <FormMessage tone="info">
@@ -161,7 +198,13 @@ export default function WalletPage({ store }: { store: Store }) {
       <AccountActions />
 
       {rechargeOpen && (
-        <RechargeSheet store={store} onClose={() => setRechargeOpen(false)} onRecharged={() => void load()} />
+        <RechargeSheet
+          store={store}
+          onClose={() => {
+            setRechargeOpen(false);
+            void load();
+          }}
+        />
       )}
     </section>
   );
