@@ -79,20 +79,26 @@ create table store_ledger (
 -- MVP policies were created in the Supabase SQL editor. Paste them here so
 -- this file stays a complete record.
 --
--- The app relies on a signed-in user being able to:
+-- Reserving and pickup verification go through the SECURITY DEFINER functions
+-- in supabase/functions.sql, which bypass RLS and do their own checks.
+-- Beyond that, the app relies on a signed-in user being able to:
+--
+-- Merchants:
 --   * profiles:     SELECT, INSERT, UPDATE their own row (id = auth.uid())
---   * stores:       SELECT, INSERT, UPDATE rows they own (owner_id = auth.uid());
---                   UPDATE is used to deduct platform_fee from wallet_balance
---   * deals:        INSERT, SELECT, UPDATE (status) for stores they own
---   * orders:       SELECT, UPDATE (order_status, payment_status) for stores they own
---   * store_ledger: SELECT, INSERT for stores they own
+--   * stores:       SELECT, INSERT rows they own (owner_id = auth.uid())
+--   * deals:        INSERT, SELECT, UPDATE (status → 'sold_out') for stores they own
+--   * store_ledger: SELECT for stores they own
 --   * storage:      INSERT + SELECT on bucket deal-images
 --
--- Customer mode additionally needs:
---   * deals:        SELECT live deals (and deals referenced by the customer's own orders);
---                   UPDATE quantity_available / status when reserving
+-- Customers:
+--   * profiles:     SELECT, INSERT, UPDATE their own row
+--   * deals:        SELECT live deals (and deals referenced by their own orders)
 --   * stores:       SELECT name, address, lat, lng, category for any store with deals
---   * orders:       INSERT and SELECT rows where customer_id = auth.uid()
+--   * orders:       SELECT rows where customer_id = auth.uid()
+--
+-- No longer needed since the RPCs (safe to drop or narrow):
+--   * customers: UPDATE on deals, INSERT on orders
+--   * merchants: UPDATE on orders, INSERT on store_ledger, UPDATE on stores.wallet_balance
 -- -----------------------------------------------------------------------------
 
 -- TODO: paste MVP RLS policies here.

@@ -100,11 +100,6 @@ function VerifyPickupCard({ store }: { store: Store }) {
             <dt className="text-slate-400">Platform fee</dt>
             <dd className="text-right text-amber-400">−{formatINR(result.order.platform_fee)}</dd>
           </dl>
-          {result.commissionError && (
-            <div className="mt-2">
-              <FormMessage tone="info">{result.commissionError}</FormMessage>
-            </div>
-          )}
         </div>
       )}
     </div>

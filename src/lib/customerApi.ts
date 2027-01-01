@@ -1,6 +1,6 @@
 import { supabase } from './supabase';
 import { roundMoney } from './format';
-import type { Deal, Order, OrderInsert, Store } from '../types/database';
+import type { Deal, Order, Store } from '../types/database';
 
 // Every function throws on failure; callers turn errors into messages with toMessage().
 
@@ -28,97 +28,16 @@ export async function fetchFeedDeals(): Promise<FeedDeal[]> {
 // Reservations
 // ---------------------------------------------------------------------------
 
-/** Each reservation is for one unit. */
-const RESERVE_QUANTITY = 1;
-/** Retries when another customer changes the stock between our read and write. */
-const MAX_CLAIM_ATTEMPTS = 3;
-
-export function platformFeeFor(dealPrice: number): number {
-  return Math.max(10, Math.round(dealPrice * 0.1));
-}
-
-/** Random code from 1000 to 9999 (no leading zero, so it is always 4 digits when read aloud). */
-export function generatePickupCode(): string {
-  const [random = 0] = crypto.getRandomValues(new Uint32Array(1));
-  return String(1000 + (random % 9000));
-}
-
-export class DealUnavailableError extends Error {}
-
 /**
- * Takes one unit off the deal, only if its quantity is still what we last read
- * (optimistic concurrency), so two customers cannot both take the last box.
- * Returns the quantity that was claimed from, for rollback.
+ * Reserves one unit for pay-at-store pickup via the atomic `reserve_deal` RPC
+ * (supabase/functions.sql). In one transaction it checks stock, decrements
+ * quantity_available (sold_out at 0), picks a 4-digit pickup_code that no other
+ * active order at the store uses, sets platform_fee = max(10, round(price × 10%)),
+ * and inserts the order. The customer is taken from the session (auth.uid()).
  */
-async function claimStock(dealId: string): Promise<number> {
-  for (let attempt = 0; attempt < MAX_CLAIM_ATTEMPTS; attempt += 1) {
-    const { data: current, error: readError } = await supabase
-      .from('deals')
-      .select('quantity_available, status, pickup_end')
-      .eq('id', dealId)
-      .maybeSingle();
-    if (readError) throw readError;
-    if (
-      !current ||
-      current.status !== 'live' ||
-      current.quantity_available < RESERVE_QUANTITY ||
-      new Date(current.pickup_end).getTime() <= Date.now()
-    ) {
-      throw new DealUnavailableError('Sorry, this deal just sold out or closed.');
-    }
-
-    const remaining = current.quantity_available - RESERVE_QUANTITY;
-    const { data: claimed, error: updateError } = await supabase
-      .from('deals')
-      .update({ quantity_available: remaining, status: remaining === 0 ? 'sold_out' : 'live' })
-      .eq('id', dealId)
-      .eq('status', 'live')
-      .eq('quantity_available', current.quantity_available)
-      .select('id');
-    if (updateError) throw updateError;
-    if (claimed.length > 0) return current.quantity_available;
-  }
-  throw new DealUnavailableError('This deal is very popular right now. Please try again.');
-}
-
-/** Puts the unit back if the order could not be created. Best effort. */
-async function releaseStock(dealId: string, claimedFrom: number): Promise<void> {
-  await supabase
-    .from('deals')
-    .update({ quantity_available: claimedFrom, status: 'live' })
-    .eq('id', dealId)
-    .eq('quantity_available', claimedFrom - RESERVE_QUANTITY);
-}
-
-/**
- * Reserves one unit for pay-at-store pickup:
- *   1. decrement deals.quantity_available (status → 'sold_out' at 0)
- *   2. insert the order with a random 4-digit pickup_code
- * Stock is claimed first so a failed step never leaves an order without stock.
- */
-export async function reserveDeal(deal: FeedDeal, customerId: string): Promise<Order> {
-  if (!deal.store_id) throw new DealUnavailableError('This deal is no longer linked to a store.');
-
-  const claimedFrom = await claimStock(deal.id);
-
-  const newOrder: OrderInsert = {
-    deal_id: deal.id,
-    store_id: deal.store_id,
-    customer_id: customerId,
-    quantity: RESERVE_QUANTITY,
-    total_amount: roundMoney(deal.deal_price * RESERVE_QUANTITY),
-    platform_fee: platformFeeFor(deal.deal_price),
-    pickup_code: generatePickupCode(),
-    payment_mode: 'pay_at_store',
-    payment_status: 'pending',
-    order_status: 'reserved',
-  };
-
-  const { data, error } = await supabase.from('orders').insert(newOrder).select().single();
-  if (error) {
-    await releaseStock(deal.id, claimedFrom).catch(() => undefined);
-    throw error;
-  }
+export async function reserveDeal(dealId: string): Promise<Order> {
+  const { data, error } = await supabase.rpc('reserve_deal', { p_deal_id: dealId });
+  if (error) throw error;
   return data;
 }
 
