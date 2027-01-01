@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle, BadgeCheck, Flame, ShoppingBag, Store as StoreIcon } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, Store as StoreIcon } from 'lucide-react';
 import AppHeader from './components/AppHeader';
 import BachatBoxLogo from './components/BachatBoxLogo';
 import BottomNav from './components/BottomNav';
@@ -16,11 +16,12 @@ import {
   type MerchantTab,
 } from './lib/navigation';
 import AuthPage from './pages/AuthPage';
+import LiveDealsPage from './pages/customer/LiveDealsPage';
+import MyPickupsPage from './pages/customer/MyPickupsPage';
+import ProfilePage from './pages/customer/ProfilePage';
 import OrdersVerifyPage from './pages/merchant/OrdersVerifyPage';
 import PostDealPage from './pages/merchant/PostDealPage';
 import WalletPage from './pages/merchant/WalletPage';
-import PlaceholderPage from './pages/PlaceholderPage';
-import ProfilePage from './pages/ProfilePage';
 
 // ---------------------------------------------------------------------------
 // Role views. Each owns its own tab state, so switching roles unmounts one and
@@ -33,20 +34,8 @@ function CustomerView() {
   return (
     <>
       <main className="mx-auto w-full max-w-md flex-1 pb-24">
-        {tab === 'live-deals' && (
-          <PlaceholderPage
-            icon={Flame}
-            title="Live Deals"
-            description="Flash surplus deals from bakeries, cloud kitchens, dairy and kirana stores near you."
-          />
-        )}
-        {tab === 'my-pickups' && (
-          <PlaceholderPage
-            icon={ShoppingBag}
-            title="My Pickups"
-            description="Your reserved boxes, pickup windows and pickup codes."
-          />
-        )}
+        {tab === 'live-deals' && <LiveDealsPage onViewPickups={() => setTab('my-pickups')} />}
+        {tab === 'my-pickups' && <MyPickupsPage onBrowseDeals={() => setTab('live-deals')} />}
         {tab === 'profile' && <ProfilePage />}
       </main>
       <BottomNav items={CUSTOMER_TABS} active={tab} onChange={setTab} />

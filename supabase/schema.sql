@@ -87,6 +87,12 @@ create table store_ledger (
 --   * orders:       SELECT, UPDATE (order_status, payment_status) for stores they own
 --   * store_ledger: SELECT, INSERT for stores they own
 --   * storage:      INSERT + SELECT on bucket deal-images
+--
+-- Customer mode additionally needs:
+--   * deals:        SELECT live deals (and deals referenced by the customer's own orders);
+--                   UPDATE quantity_available / status when reserving
+--   * stores:       SELECT name, address, lat, lng, category for any store with deals
+--   * orders:       INSERT and SELECT rows where customer_id = auth.uid()
 -- -----------------------------------------------------------------------------
 
 -- TODO: paste MVP RLS policies here.
