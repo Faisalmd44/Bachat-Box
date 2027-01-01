@@ -30,6 +30,8 @@ create table stores (
   is_verified boolean default false,
   created_at timestamptz default now()
 );
+-- Added later by supabase/admin_v2.sql:
+--   is_active boolean not null default true   (false = paused by BachatBox)
 
 -- 3. Flash Deals
 create table deals (

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, PauseCircle } from 'lucide-react';
 import AppHeader from './components/AppHeader';
 import BachatBoxLogo from './components/BachatBoxLogo';
 import BottomNav from './components/BottomNav';
@@ -60,6 +60,13 @@ function MerchantView() {
   return (
     <>
       <main className="mx-auto w-full max-w-md flex-1 pb-24">
+        {store.is_active === false && (
+          <p className="mx-4 mt-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-800">
+            <PauseCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            Your store is paused by BachatBox. Customers can't see or reserve your deals until it is reactivated.
+            Existing pickups can still be verified.
+          </p>
+        )}
         {tab === 'post-deal' && <PostDealPage store={store} onViewDeals={() => setTab('orders')} />}
         {tab === 'orders' && <OrdersVerifyPage store={store} />}
         {tab === 'wallet' && <WalletPage store={store} />}

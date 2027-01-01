@@ -8,14 +8,18 @@ import type { Deal, Order, Store } from '../types/database';
 // Live deals feed
 // ---------------------------------------------------------------------------
 
-export type FeedStore = Pick<Store, 'name' | 'address' | 'lat' | 'lng' | 'category'>;
+export type FeedStore = Pick<Store, 'name' | 'address' | 'lat' | 'lng' | 'category' | 'is_active'>;
 export type FeedDeal = Deal & { stores: FeedStore | null };
 
-/** Deals that can be reserved right now: live, in stock, pickup window still open. Ending soonest first. */
+/**
+ * Deals that can be reserved right now: live, in stock, pickup window still open,
+ * from stores that are not paused. Ending soonest first.
+ */
 export async function fetchFeedDeals(): Promise<FeedDeal[]> {
   const { data, error } = await supabase
     .from('deals')
-    .select('*, stores(name, address, lat, lng, category)')
+    .select('*, stores!inner(name, address, lat, lng, category, is_active)')
+    .eq('stores.is_active', true)
     .eq('status', 'live')
     .gt('quantity_available', 0)
     .gt('pickup_end', new Date().toISOString())

@@ -5,6 +5,9 @@
 -- the app version that calls supabase.rpc('reserve_deal' | 'verify_pickup').
 -- It is safe to re-run (create or replace).
 --
+-- NOTE: supabase/admin_v2.sql replaces reserve_deal (configurable commission,
+-- paused stores). If you re-run this file, re-run admin_v2.sql afterwards.
+--
 -- Both functions are SECURITY DEFINER: they run with the owner's rights and
 -- bypass RLS, so each one checks the caller itself via auth.uid().
 -- search_path is pinned to '' and every object is schema-qualified, so a caller
