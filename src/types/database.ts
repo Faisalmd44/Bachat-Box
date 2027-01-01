@@ -55,6 +55,8 @@ export type Store = {
   upi_id: string | null;
   wallet_balance: number | null;
   is_verified: boolean | null;
+  /** Added by supabase/admin_v2.sql. false = paused by BachatBox. */
+  is_active: boolean;
   created_at: string | null;
 };
 
@@ -110,6 +112,61 @@ export type AdminLedgerRow = {
   created_at: string | null;
 };
 
+/** Single row of public.platform_settings (admin_v2.sql). */
+export type PlatformSettings = {
+  id: number;
+  commission_percent: number;
+  min_commission_fee: number;
+  updated_at: string | null;
+  updated_by: string | null;
+};
+
+export type AdminOverview = {
+  commission_total: number;
+  store_count: number;
+  verified_count: number;
+  paused_count: number;
+  live_deal_count: number;
+  reserved_order_count: number;
+  picked_up_count: number;
+  wallet_total: number;
+};
+
+/** Ledger type used when an admin deducts from a wallet. */
+export type AdminDebitType = 'payout' | 'commission_deduct';
+
+export type AdminDealRow = {
+  id: string;
+  store_id: string | null;
+  store_name: string | null;
+  store_is_active: boolean | null;
+  title: string;
+  image_url: string;
+  original_price: number;
+  deal_price: number;
+  quantity_available: number;
+  tag: string | null;
+  pickup_end: string;
+  status: DealStatus | null;
+  created_at: string | null;
+};
+
+export type AdminOrderRow = {
+  id: string;
+  created_at: string | null;
+  order_status: OrderStatus | null;
+  payment_status: PaymentStatus | null;
+  payment_mode: PaymentMode | null;
+  pickup_code: string;
+  quantity: number;
+  total_amount: number;
+  platform_fee: number;
+  store_name: string | null;
+  deal_title: string | null;
+  customer_name: string | null;
+  customer_email: string | null;
+};
+
 // ---------------------------------------------------------------------------
 // Insert / Update helpers
 // ---------------------------------------------------------------------------
@@ -124,7 +181,7 @@ export type ProfileInsert = Simplify<PartialBy<Profile, 'role' | 'full_name' | '
 export type ProfileUpdate = Simplify<Partial<Profile>>;
 
 export type StoreInsert = Simplify<
-  PartialBy<Store, 'id' | 'owner_id' | 'upi_id' | 'wallet_balance' | 'is_verified' | 'created_at'>
+  PartialBy<Store, 'id' | 'owner_id' | 'upi_id' | 'wallet_balance' | 'is_verified' | 'is_active' | 'created_at'>
 >;
 export type StoreUpdate = Simplify<Partial<Store>>;
 
@@ -271,6 +328,43 @@ export type Database = {
       admin_set_store_verified: {
         Args: { p_store_id: string; p_verified: boolean };
         Returns: Store;
+      };
+      // RPCs defined in supabase/admin_v2.sql
+      admin_get_settings: {
+        Args: Record<PropertyKey, never>;
+        Returns: PlatformSettings;
+      };
+      admin_update_settings: {
+        Args: { p_commission_percent: number; p_min_commission_fee: number };
+        Returns: PlatformSettings;
+      };
+      admin_overview: {
+        Args: Record<PropertyKey, never>;
+        Returns: AdminOverview[];
+      };
+      admin_adjust_wallet: {
+        Args: { p_store_id: string; p_amount: number; p_note?: string | null; p_debit_type?: AdminDebitType };
+        Returns: number;
+      };
+      admin_set_store_active: {
+        Args: { p_store_id: string; p_active: boolean };
+        Returns: Store;
+      };
+      admin_list_deals: {
+        Args: { p_live_only?: boolean; p_limit?: number };
+        Returns: AdminDealRow[];
+      };
+      admin_set_deal_status: {
+        Args: { p_deal_id: string; p_status: DealStatus };
+        Returns: undefined;
+      };
+      admin_delete_deal: {
+        Args: { p_deal_id: string };
+        Returns: undefined;
+      };
+      admin_recent_orders: {
+        Args: { p_status?: OrderStatus | null; p_limit?: number };
+        Returns: AdminOrderRow[];
       };
     };
     Enums: { [_ in never]: never };

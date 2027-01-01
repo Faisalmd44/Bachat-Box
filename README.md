@@ -18,6 +18,8 @@ Run these once in the Supabase SQL editor, in order:
 1. `supabase/functions.sql`: `reserve_deal` and `verify_pickup` (reserving and pickup verification).
 2. `supabase/admin_wallet.sql`: wallet test recharge and the MVP admin dashboard. Then add yourself
    as an admin with the `insert into public.app_admins ...` snippet at the bottom of that file.
+3. `supabase/admin_v2.sql`: admin dashboard v2 (wallet adjustments, commission settings, store
+   pause, deal/order moderation). Also replaces `reserve_deal` so the fee follows the settings.
 
 Put the brand logo at `public/logo.png`. Until it exists, `BachatBoxLogo` shows a text wordmark.
 
@@ -38,6 +40,7 @@ supabase/
   schema.sql    reference copy of the live schema
   functions.sql reserve_deal / verify_pickup RPCs (run in SQL editor)
   admin_wallet.sql admin dashboard + wallet recharge RPCs (run in SQL editor)
+  admin_v2.sql     settings, store pause, moderation RPCs (run in SQL editor)
 scripts/
   android-permissions.mjs  adds camera/location permissions to the Android manifest
   brand-assets.mjs         builds icon/splash sources from public/logo.png + public/icon.png
