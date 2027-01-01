@@ -1,6 +1,15 @@
 import { DEAL_IMAGES_BUCKET, supabase } from './supabase';
 import { fileExtensionFor } from './image';
-import type { Deal, DealInsert, Order, Store, StoreInsert, StoreLedgerEntry } from '../types/database';
+import type {
+  Deal,
+  DealInsert,
+  Order,
+  RechargeInfo,
+  RechargeRequest,
+  Store,
+  StoreInsert,
+  StoreLedgerEntry,
+} from '../types/database';
 
 // Every function throws on failure; callers turn errors into messages with toMessage().
 
@@ -108,13 +117,41 @@ export async function fetchLedger(storeId: string): Promise<StoreLedgerEntry[]> 
   return data;
 }
 
-/**
- * MVP testing only: credits the merchant's own wallet via the `mvp_self_recharge`
- * RPC (supabase/admin_wallet.sql), which also writes a wallet_recharge ledger row.
- * Returns the new balance.
- */
-export async function selfRechargeForTesting(storeId: string, amount: number): Promise<number> {
-  const { data, error } = await supabase.rpc('mvp_self_recharge', { p_store_id: storeId, p_amount: amount });
+// ---------------------------------------------------------------------------
+// UPI recharge requests (supabase/launch_prep.sql)
+// ---------------------------------------------------------------------------
+
+const UNIQUE_VIOLATION = '23505';
+
+export async function fetchRechargeInfo(): Promise<RechargeInfo> {
+  const { data, error } = await supabase.rpc('get_recharge_info');
+  if (error) throw error;
+  const [info] = data;
+  if (!info) throw new Error('Recharge settings are missing. Ask BachatBox support.');
+  return info;
+}
+
+/** Merchant says "I have paid": creates a pending request for an admin to approve. */
+export async function submitRechargeRequest(storeId: string, amount: number, utr: string | null): Promise<RechargeRequest> {
+  const { data, error } = await supabase
+    .from('recharge_requests')
+    .insert({ store_id: storeId, amount, utr })
+    .select()
+    .single();
+  if (error) {
+    if (error.code === UNIQUE_VIOLATION) throw new Error('This UTR has already been submitted.');
+    throw error;
+  }
+  return data;
+}
+
+export async function fetchMyRechargeRequests(storeId: string): Promise<RechargeRequest[]> {
+  const { data, error } = await supabase
+    .from('recharge_requests')
+    .select('*')
+    .eq('store_id', storeId)
+    .order('created_at', { ascending: false })
+    .limit(10);
   if (error) throw error;
   return data;
 }

@@ -7,7 +7,10 @@ import type {
   AdminOverview,
   DealStatus,
   OrderStatus,
+  AdminRechargeRow,
   PlatformSettings,
+  RechargeRequest,
+  RechargeStatus,
   Store,
 } from '../types/database';
 
@@ -106,6 +109,33 @@ export async function adminDeleteDeal(dealId: string): Promise<void> {
 
 export async function fetchAdminOrders(status: OrderStatus | null): Promise<AdminOrderRow[]> {
   const { data, error } = await supabase.rpc('admin_recent_orders', { p_status: status, p_limit: 100 });
+  if (error) throw error;
+  return data;
+}
+
+// ---------------------------------------------------------------------------
+// launch_prep.sql
+// ---------------------------------------------------------------------------
+
+export async function updateUpiSettings(upiId: string, upiName: string): Promise<PlatformSettings> {
+  const { data, error } = await supabase.rpc('admin_update_upi', { p_upi_id: upiId, p_upi_name: upiName });
+  if (error) throw error;
+  return data;
+}
+
+export async function fetchRechargeRequests(status: RechargeStatus | null): Promise<AdminRechargeRow[]> {
+  const { data, error } = await supabase.rpc('admin_list_recharge_requests', { p_status: status, p_limit: 100 });
+  if (error) throw error;
+  return data;
+}
+
+/** Approve credits the wallet and writes a wallet_recharge ledger row in the same transaction. */
+export async function reviewRechargeRequest(requestId: string, approve: boolean, note: string | null): Promise<RechargeRequest> {
+  const { data, error } = await supabase.rpc('admin_review_recharge', {
+    p_request_id: requestId,
+    p_approve: approve,
+    p_note: note,
+  });
   if (error) throw error;
   return data;
 }

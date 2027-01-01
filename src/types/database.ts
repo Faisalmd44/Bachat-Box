@@ -24,6 +24,7 @@ export type PaymentMode = 'pay_at_store' | 'upi_online';
 export type PaymentStatus = 'pending' | 'paid';
 export type OrderStatus = 'reserved' | 'picked_up' | 'cancelled';
 export type LedgerEntryType = 'commission_deduct' | 'wallet_recharge' | 'payout';
+export type RechargeStatus = 'pending' | 'approved' | 'rejected';
 
 export const USER_ROLES: readonly UserRole[] = ['customer', 'merchant'];
 
@@ -100,6 +101,48 @@ export type StoreLedgerEntry = {
   created_at: string | null;
 };
 
+/** public.recharge_requests (launch_prep.sql). */
+export type RechargeRequest = {
+  id: string;
+  store_id: string;
+  amount: number;
+  utr: string | null;
+  status: RechargeStatus;
+  created_at: string | null;
+  reviewed_at: string | null;
+  reviewed_by: string | null;
+  admin_note: string | null;
+};
+
+export type RechargeRequestInsert = {
+  store_id: string;
+  amount: number;
+  utr?: string | null;
+};
+
+/** get_recharge_info RPC: payee details merchants pay to. */
+export type RechargeInfo = {
+  upi_id: string;
+  upi_name: string;
+  /** false while the UPI ID is still the 'yourupi@okaxis' placeholder. */
+  configured: boolean;
+  min_amount: number;
+  max_amount: number;
+};
+
+export type AdminRechargeRow = {
+  id: string;
+  store_id: string;
+  store_name: string | null;
+  store_phone: string | null;
+  amount: number;
+  utr: string | null;
+  status: RechargeStatus;
+  created_at: string | null;
+  reviewed_at: string | null;
+  admin_note: string | null;
+};
+
 /** Row returned by the admin_recent_ledger RPC (ledger entry + store name). */
 export type AdminLedgerRow = {
   id: string;
@@ -117,6 +160,9 @@ export type PlatformSettings = {
   id: number;
   commission_percent: number;
   min_commission_fee: number;
+  /** launch_prep.sql: where merchants pay wallet recharges. */
+  admin_upi_id: string;
+  admin_upi_name: string;
   updated_at: string | null;
   updated_by: string | null;
 };
@@ -267,6 +313,21 @@ export type Database = {
           },
         ];
       };
+      recharge_requests: {
+        Row: RechargeRequest;
+        Insert: RechargeRequestInsert;
+        // Merchants cannot update requests; only admin_review_recharge changes status.
+        Update: Record<string, never>;
+        Relationships: [
+          {
+            foreignKeyName: 'recharge_requests_store_id_fkey';
+            columns: ['store_id'];
+            isOneToOne: false;
+            referencedRelation: 'stores';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       store_ledger: {
         Row: StoreLedgerEntry;
         Insert: StoreLedgerInsert;
@@ -304,10 +365,6 @@ export type Database = {
       is_admin: {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
-      };
-      mvp_self_recharge: {
-        Args: { p_store_id: string; p_amount: number };
-        Returns: number;
       };
       admin_commission_total: {
         Args: Record<PropertyKey, never>;
@@ -365,6 +422,23 @@ export type Database = {
       admin_recent_orders: {
         Args: { p_status?: OrderStatus | null; p_limit?: number };
         Returns: AdminOrderRow[];
+      };
+      // RPCs defined in supabase/launch_prep.sql
+      get_recharge_info: {
+        Args: Record<PropertyKey, never>;
+        Returns: RechargeInfo[];
+      };
+      admin_update_upi: {
+        Args: { p_upi_id: string; p_upi_name: string };
+        Returns: PlatformSettings;
+      };
+      admin_list_recharge_requests: {
+        Args: { p_status?: RechargeStatus | null; p_limit?: number };
+        Returns: AdminRechargeRow[];
+      };
+      admin_review_recharge: {
+        Args: { p_request_id: string; p_approve: boolean; p_note?: string | null };
+        Returns: RechargeRequest;
       };
     };
     Enums: { [_ in never]: never };

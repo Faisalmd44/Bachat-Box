@@ -5,13 +5,13 @@ import { useAuth } from '../context/AuthContext';
 import FormMessage from './ui/FormMessage';
 
 /**
- * Admin Mode + Switch Mode (both MVP testing) + Log out. Shown at the bottom of ProfilePage (customer)
+ * Admin Mode (admins only) + Switch Mode (MVP testing) + Log out. Shown at the bottom of ProfilePage (customer)
  * and WalletPage (merchant).
- * TODO: remove the Admin Mode and Switch Mode buttons before launch.
+ * TODO: remove the Switch Mode button before launch.
  */
 export default function AccountActions() {
   const { profile, switchRole, signOut } = useAuth();
-  const { openAdmin } = useAdminMode();
+  const { canSeeAdmin, openAdmin } = useAdminMode();
   const [busy, setBusy] = useState<'switch' | 'logout' | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -50,20 +50,22 @@ export default function AccountActions() {
             <span className="block text-xs font-normal text-slate-500">For testing only</span>
           </span>
         </button>
-        <button
-          type="button"
-          onClick={openAdmin}
-          disabled={busy !== null}
-          className="flex w-full items-center gap-3 border-t border-slate-100 px-4 py-3.5 text-left text-sm font-semibold text-navy transition-colors hover:bg-amber-50/60 disabled:opacity-50"
-        >
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-50 text-amber-600">
-            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <span className="flex-1">
-            Admin Mode
-            <span className="block text-xs font-normal text-slate-500">Platform dashboard (testing)</span>
-          </span>
-        </button>
+        {canSeeAdmin && (
+          <button
+            type="button"
+            onClick={openAdmin}
+            disabled={busy !== null}
+            className="flex w-full items-center gap-3 border-t border-slate-100 px-4 py-3.5 text-left text-sm font-semibold text-navy transition-colors hover:bg-amber-50/60 disabled:opacity-50"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-50 text-amber-600">
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <span className="flex-1">
+              Admin Mode
+              <span className="block text-xs font-normal text-slate-500">Platform dashboard</span>
+            </span>
+          </button>
+        )}
         <button
           type="button"
           onClick={() => void run('logout')}

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { CheckCircle2, Loader2, LocateFixed, MapPin, Phone, Store as StoreIcon, Wallet } from 'lucide-react';
+import { CheckCircle2, Gift, Loader2, LocateFixed, MapPin, Phone, Store as StoreIcon, Wallet } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { STORE_CATEGORIES, type StoreCategory } from '../../lib/catalog';
 import { toMessage } from '../../lib/errors';
@@ -257,6 +257,14 @@ export default function StoreSetup() {
             {locationError && <p className="mt-1.5 text-xs text-red-600">{locationError}</p>}
           </div>
         </div>
+
+        <p className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs text-emerald-800">
+          <Gift className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+          <span>
+            <span className="font-bold">₹200 free starter credit.</span> New store partners get ₹200 in their BachatBox
+            wallet to cover the first platform commissions.
+          </span>
+        </p>
 
         {error && <FormMessage tone="error">{error}</FormMessage>}
 
