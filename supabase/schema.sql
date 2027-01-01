@@ -79,9 +79,14 @@ create table store_ledger (
 -- MVP policies were created in the Supabase SQL editor. Paste them here so
 -- this file stays a complete record.
 --
--- The app (src/context/AuthContext.tsx) relies on a signed-in user being able to:
---   * SELECT, INSERT and UPDATE their own profiles row (id = auth.uid())
---   * SELECT stores rows they own (owner_id = auth.uid())
+-- The app relies on a signed-in user being able to:
+--   * profiles:     SELECT, INSERT, UPDATE their own row (id = auth.uid())
+--   * stores:       SELECT, INSERT, UPDATE rows they own (owner_id = auth.uid());
+--                   UPDATE is used to deduct platform_fee from wallet_balance
+--   * deals:        INSERT, SELECT, UPDATE (status) for stores they own
+--   * orders:       SELECT, UPDATE (order_status, payment_status) for stores they own
+--   * store_ledger: SELECT, INSERT for stores they own
+--   * storage:      INSERT + SELECT on bucket deal-images
 -- -----------------------------------------------------------------------------
 
 -- TODO: paste MVP RLS policies here.

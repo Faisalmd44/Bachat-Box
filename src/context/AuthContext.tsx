@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
+import { toMessage } from '../lib/errors';
 import { supabase } from '../lib/supabase';
 import { isUserRole, type Profile, type ProfileInsert, type Store, type UserRole } from '../types/database';
 
@@ -39,6 +40,8 @@ type AuthContextValue = {
   /** MVP testing only: flips profiles.role between customer and merchant. */
   switchRole: () => Promise<ActionResult>;
   refreshAccount: () => void;
+  /** Re-reads the merchant's store row (after store setup, wallet changes, etc.). */
+  refreshStore: () => Promise<ActionResult>;
 };
 
 // ---------------------------------------------------------------------------
@@ -47,14 +50,6 @@ type AuthContextValue = {
 
 const UNIQUE_VIOLATION = '23505';
 const NO_ROWS = 'PGRST116';
-
-function toMessage(error: unknown): string {
-  if (error instanceof Error) return error.message;
-  if (typeof error === 'object' && error !== null && 'message' in error && typeof error.message === 'string') {
-    return error.message;
-  }
-  return 'Something went wrong. Please try again.';
-}
 
 function metadataString(metadata: Record<string, unknown>, key: string): string | null {
   const value = metadata[key];
@@ -235,6 +230,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshAccount = useCallback(() => setReloadKey((key) => key + 1), []);
 
+  const profileRole = profile?.role ?? null;
+  const refreshStore = useCallback(async (): Promise<ActionResult> => {
+    if (!userId || profileRole !== 'merchant') {
+      setStore(null);
+      return { error: null };
+    }
+    try {
+      setStore(await fetchOwnedStore(userId));
+      return { error: null };
+    } catch (error) {
+      return { error: toMessage(error) };
+    }
+  }, [userId, profileRole]);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       session,
@@ -249,8 +258,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut,
       switchRole,
       refreshAccount,
+      refreshStore,
     }),
-    [session, user, profile, store, initializing, accountLoading, accountError, signUp, signIn, signOut, switchRole, refreshAccount],
+    [
+      session,
+      user,
+      profile,
+      store,
+      initializing,
+      accountLoading,
+      accountError,
+      signUp,
+      signIn,
+      signOut,
+      switchRole,
+      refreshAccount,
+      refreshStore,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
