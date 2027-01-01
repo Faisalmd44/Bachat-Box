@@ -26,6 +26,13 @@ export function formatTime(iso: string | null): string {
   return iso ? timeFormatter.format(new Date(iso)) : '—';
 }
 
+/** Time only if the moment is today, otherwise date + time. */
+export function formatPickupTime(iso: string | null): string {
+  if (!iso) return '—';
+  const date = new Date(iso);
+  return date.toDateString() === new Date().toDateString() ? timeFormatter.format(date) : dateTimeFormatter.format(date);
+}
+
 /** Rounds to paise to avoid floating-point drift in money maths. */
 export function roundMoney(amount: number): number {
   return Math.round(amount * 100) / 100;
