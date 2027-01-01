@@ -62,6 +62,24 @@ jobs:
       - name: Add Android permissions
         run: node scripts/android-permissions.mjs
 
+      # Launcher icon + splash from the brand logo (@capacitor/assets "Easy Mode":
+      # one assets/icon.png generates both). A square public/icon.png (bag mark only)
+      # is preferred for the launcher icon; otherwise public/logo.png is used.
+      - name: Generate app icon and splash
+        run: |
+          if [ -f public/icon.png ]; then SOURCE=public/icon.png
+          elif [ -f public/logo.png ]; then SOURCE=public/logo.png
+          else
+            echo "::warning::No public/icon.png or public/logo.png. Keeping Capacitor's default icon and splash."
+            exit 0
+          fi
+          mkdir -p assets
+          cp "$SOURCE" assets/icon.png
+          npx --yes @capacitor/assets@3 generate --android \
+            --iconBackgroundColor '#FFFDF7' \
+            --splashBackgroundColor '#FFFDF7' \
+            --logoSplashScale 0.4
+
       - name: Sync Capacitor
         run: npx cap sync android
 

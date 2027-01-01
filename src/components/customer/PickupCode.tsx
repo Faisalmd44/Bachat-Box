@@ -13,7 +13,7 @@ export default function PickupCode({ code, size = 'lg' }: PickupCodeProps) {
         <span
           key={index}
           aria-hidden="true"
-          className={`${box} flex items-center justify-center rounded-xl bg-slate-950 font-mono font-extrabold text-amber-400 ring-1 ring-amber-400/40`}
+          className={`${box} flex items-center justify-center rounded-2xl border-2 border-emerald-200 bg-white font-mono font-extrabold text-navy shadow-sm`}
         >
           {digit}
         </span>

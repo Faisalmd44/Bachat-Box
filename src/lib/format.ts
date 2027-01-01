@@ -33,6 +33,16 @@ export function formatPickupTime(iso: string | null): string {
   return date.toDateString() === new Date().toDateString() ? timeFormatter.format(date) : dateTimeFormatter.format(date);
 }
 
+/** "Ends in 45m", "Ends in 2h 10m", or "Ended". */
+export function formatCountdown(iso: string, nowMs: number): string {
+  const minutes = Math.floor((new Date(iso).getTime() - nowMs) / 60_000);
+  if (minutes <= 0) return 'Ended';
+  if (minutes < 60) return `Ends in ${minutes}m`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest === 0 ? `Ends in ${hours}h` : `Ends in ${hours}h ${rest}m`;
+}
+
 /** Rounds to paise to avoid floating-point drift in money maths. */
 export function roundMoney(amount: number): number {
   return Math.round(amount * 100) / 100;

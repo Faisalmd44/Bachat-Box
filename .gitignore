@@ -37,3 +37,6 @@ pnpm-debug.log*
 # Supabase CLI local state
 supabase/.branches/
 supabase/.temp/
+
+# @capacitor/assets source folder (filled in CI from public/)
+assets/

@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
-// slate-950, the app's background colour.
-const BACKGROUND = '#020617';
+// Warm cream, the app and splash background (matches the light splash screen).
+const BACKGROUND = '#FFFDF7';
 
 const config: CapacitorConfig = {
   appId: 'com.bachatbox.app',

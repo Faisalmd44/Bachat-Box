@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowDownLeft, ArrowUpRight, Banknote, Loader2, ReceiptText, RefreshCw, type LucideIcon } from 'lucide-react';
+import AccountActions from '../../components/AccountActions';
 import FormMessage from '../../components/ui/FormMessage';
 import { useAuth } from '../../context/AuthContext';
 import { toMessage } from '../../lib/errors';
@@ -28,19 +29,19 @@ function LedgerRow({ entry }: { entry: StoreLedgerEntry }) {
     <li className="flex items-center gap-3 px-4 py-3">
       <div
         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-          credit ? 'bg-emerald-500/10 text-emerald-400' : 'bg-orange-500/10 text-orange-500'
+          credit ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'
         }`}
       >
         <Icon className="h-4 w-4" aria-hidden="true" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium text-white">{label}</p>
+        <p className="text-sm font-medium text-navy">{label}</p>
         <p className="truncate text-xs text-slate-500">
           {formatDateTime(entry.created_at)}
           {entry.note ? ` · ${entry.note}` : ''}
         </p>
       </div>
-      <p className={`shrink-0 text-sm font-semibold ${credit ? 'text-emerald-400' : 'text-slate-200'}`}>
+      <p className={`shrink-0 text-sm font-semibold ${credit ? 'text-emerald-600' : 'text-slate-700'}`}>
         {credit ? '+' : '−'}
         {formatINR(amount)}
       </p>
@@ -78,15 +79,17 @@ export default function WalletPage({ store }: { store: Store }) {
 
   return (
     <section className="space-y-4 px-4 pb-6 pt-5">
-      <h1 className="text-xl font-bold text-white">Wallet</h1>
+      <h1 className="text-2xl font-extrabold tracking-tight text-navy">Wallet</h1>
 
-      <div className="rounded-2xl bg-gradient-to-br from-orange-500 to-amber-400 p-5 text-slate-950 shadow-lg shadow-orange-500/20">
-        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-900/80">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 p-5 text-white shadow-lg shadow-emerald-700/25">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/10" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-12 right-10 h-24 w-24 rounded-full bg-amber-400/20" />
+        <p className="relative flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-50/90">
           <Banknote className="h-4 w-4" aria-hidden="true" />
           Wallet balance
         </p>
-        <p className="mt-1 text-4xl font-extrabold">{formatINR(balance)}</p>
-        <p className="mt-1 truncate text-xs font-medium text-slate-900/80">{store.name}</p>
+        <p className="relative mt-1 text-5xl font-extrabold tracking-tight">{formatINR(balance)}</p>
+        <p className="relative mt-2 truncate text-sm font-medium text-emerald-50/90">{store.name}</p>
       </div>
 
       {lowBalance && (
@@ -99,15 +102,15 @@ export default function WalletPage({ store }: { store: Store }) {
 
       {error && <FormMessage tone="error">{error}</FormMessage>}
 
-      <div className="overflow-hidden rounded-2xl bg-slate-900 ring-1 ring-slate-800">
+      <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
         <div className="flex items-center justify-between px-4 pb-2 pt-4">
-          <h2 className="text-base font-bold text-white">Transactions</h2>
+          <h2 className="text-base font-bold text-navy">Transactions</h2>
           <button
             type="button"
             onClick={() => void load()}
             disabled={loading}
             aria-label="Refresh wallet"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100 disabled:opacity-50"
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-navy disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
           </button>
@@ -115,11 +118,11 @@ export default function WalletPage({ store }: { store: Store }) {
 
         {entries === null && loading ? (
           <div className="flex justify-center py-8">
-            <Loader2 className="h-5 w-5 animate-spin text-orange-500" aria-label="Loading transactions" />
+            <Loader2 className="h-5 w-5 animate-spin text-emerald-600" aria-label="Loading transactions" />
           </div>
         ) : entries && entries.length > 0 ? (
           <>
-            <ul className="divide-y divide-slate-800">
+            <ul className="divide-y divide-slate-100">
               {entries.map((entry) => (
                 <LedgerRow key={entry.id} entry={entry} />
               ))}
@@ -131,9 +134,15 @@ export default function WalletPage({ store }: { store: Store }) {
             )}
           </>
         ) : (
-          entries && <p className="px-4 pb-6 pt-2 text-center text-sm text-slate-400">No transactions yet.</p>
+          entries && (
+            <p className="px-4 pb-6 pt-2 text-center text-sm text-slate-500">
+              No transactions yet. Commissions appear here after each pickup.
+            </p>
+          )
         )}
       </div>
+
+      <AccountActions />
     </section>
   );
 }

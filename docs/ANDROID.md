@@ -53,8 +53,21 @@ Or open the project in Android Studio with `npx cap open android`.
 
 After changing web code, run `npm run cap:sync` and rebuild.
 
-## Splash screen
+## App icon and splash screen
 
-`capacitor.config.ts` sets the app and splash background to `#020617` (slate-950).
-The splash image itself is still Capacitor's default. To use the BachatBox logo, generate
-native icons and splash images with `@capacitor/assets` from `public/logo.png`.
+`capacitor.config.ts` sets the app and splash background to `#FFFDF7` (warm cream).
+
+CI generates the launcher icon and splash images with `@capacitor/assets` (Easy Mode):
+it copies a source image to `assets/icon.png` and runs
+
+```bash
+npx @capacitor/assets generate --android --iconBackgroundColor '#FFFDF7' --splashBackgroundColor '#FFFDF7' --logoSplashScale 0.4
+```
+
+Source image, in order of preference:
+
+1. `public/icon.png`: a square image of just the bag mark, at least 1024×1024. Best for the
+   launcher icon, because Android crops icons to a circle or rounded square.
+2. `public/logo.png`: the full logo with wordmark. Works, but text will be small on the home screen.
+
+If neither file is committed, the build keeps Capacitor's default icon and splash.

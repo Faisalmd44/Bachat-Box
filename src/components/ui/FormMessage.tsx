@@ -4,16 +4,16 @@ type FormMessageProps = {
 };
 
 const TONE_CLASSES: Record<FormMessageProps['tone'], string> = {
-  error: 'bg-red-500/10 text-red-400 ring-red-500/30',
-  success: 'bg-emerald-500/10 text-emerald-400 ring-emerald-500/30',
-  info: 'bg-amber-400/10 text-amber-400 ring-amber-400/30',
+  error: 'bg-red-50 text-red-700 ring-red-200',
+  success: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+  info: 'bg-amber-50 text-amber-800 ring-amber-200',
 };
 
 export default function FormMessage({ tone, children }: FormMessageProps) {
   return (
     <p
       role={tone === 'error' ? 'alert' : 'status'}
-      className={`rounded-lg px-3 py-2 text-sm ring-1 ${TONE_CLASSES[tone]}`}
+      className={`rounded-xl px-3 py-2 text-sm ring-1 ${TONE_CLASSES[tone]}`}
     >
       {children}
     </p>

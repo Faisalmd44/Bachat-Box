@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { AlertTriangle, BadgeCheck, Store as StoreIcon } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import AppHeader from './components/AppHeader';
 import BachatBoxLogo from './components/BachatBoxLogo';
 import BottomNav from './components/BottomNav';
 import StoreSetup from './components/merchant/StoreSetup';
 import SplashScreen from './components/SplashScreen';
 import { useAuth } from './context/AuthContext';
-import { storeCategoryLabel } from './lib/catalog';
 import {
   CUSTOMER_TABS,
   DEFAULT_CUSTOMER_TAB,
@@ -59,15 +58,6 @@ function MerchantView() {
   return (
     <>
       <main className="mx-auto w-full max-w-md flex-1 pb-24">
-        <p className="mx-4 mt-4 flex items-center gap-2 text-sm text-slate-300">
-          <StoreIcon className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
-          <span className="truncate font-semibold text-white">{store.name}</span>
-          <span className="shrink-0 text-xs text-slate-500">{storeCategoryLabel(store.category)}</span>
-          {store.is_verified && (
-            <BadgeCheck className="h-4 w-4 shrink-0 text-amber-400" aria-label="Verified store" />
-          )}
-        </p>
-
         {tab === 'post-deal' && <PostDealPage store={store} onViewDeals={() => setTab('orders')} />}
         {tab === 'orders' && <OrdersVerifyPage store={store} />}
         {tab === 'wallet' && <WalletPage store={store} />}
@@ -85,24 +75,24 @@ function AccountErrorScreen({ message }: { message: string }) {
   const { refreshAccount, signOut } = useAuth();
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-slate-950 px-6 text-center">
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-cream px-6 text-center">
       <BachatBoxLogo size="md" />
-      <div className="w-full max-w-sm rounded-2xl bg-slate-900 p-5 ring-1 ring-slate-800">
-        <AlertTriangle className="mx-auto h-8 w-8 text-amber-400" aria-hidden="true" />
-        <h1 className="mt-3 text-base font-semibold text-white">We couldn't load your account</h1>
-        <p className="mt-1 break-words text-sm text-slate-400">{message}</p>
+      <div className="w-full max-w-sm rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+        <AlertTriangle className="mx-auto h-8 w-8 text-amber-600" aria-hidden="true" />
+        <h1 className="mt-3 text-base font-semibold text-navy">We couldn't load your account</h1>
+        <p className="mt-1 break-words text-sm text-slate-500">{message}</p>
         <div className="mt-5 grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={refreshAccount}
-            className="rounded-xl bg-orange-500 py-2.5 text-sm font-semibold text-white hover:bg-orange-400"
+            className="rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
           >
             Try again
           </button>
           <button
             type="button"
             onClick={() => void signOut()}
-            className="rounded-xl border border-slate-700 py-2.5 text-sm font-semibold text-slate-200 hover:border-slate-500"
+            className="rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-700 hover:border-slate-300"
           >
             Log out
           </button>
@@ -125,7 +115,7 @@ export default function App() {
   if (accountLoading || !profile) return <SplashScreen />;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-slate-950">
+    <div className="flex min-h-dvh flex-col bg-cream">
       <AppHeader />
       {profile.role === 'merchant' ? <MerchantView /> : <CustomerView />}
     </div>
