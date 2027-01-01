@@ -1,15 +1,17 @@
 /**
  * Database types for the BachatBox Supabase project.
- * Keep in sync with supabase/schema.sql.
+ * Mirrors supabase/schema.sql exactly. Keep the two in sync.
  *
  * Row shapes are `type` aliases rather than `interface`s on purpose:
  * supabase-js requires table rows to be assignable to Record<string, unknown>,
  * and interfaces do not get an implicit index signature, which would make
  * createClient<Database>() resolve query results to `never`.
  *
- * Conventions:
- * - uuid / text / timestamptz columns → string (timestamps are ISO 8601)
- * - numeric / double precision columns → number
+ * Mapping rules (same as `supabase gen types typescript`):
+ * - uuid / text / timestamptz → string (timestamps are ISO 8601)
+ * - numeric / int / double precision → number
+ * - a column without `not null` is `| null` in Row
+ * - a column is optional in Insert if it is nullable or has a default
  */
 
 // ---------------------------------------------------------------------------
@@ -23,71 +25,77 @@ export type PaymentStatus = 'pending' | 'paid';
 export type OrderStatus = 'reserved' | 'picked_up' | 'cancelled';
 export type LedgerEntryType = 'commission_deduct' | 'wallet_recharge' | 'payout';
 
+export const USER_ROLES: readonly UserRole[] = ['customer', 'merchant'];
+
+export function isUserRole(value: unknown): value is UserRole {
+  return typeof value === 'string' && (USER_ROLES as readonly string[]).includes(value);
+}
+
 // ---------------------------------------------------------------------------
 // Row types (what SELECT returns)
 // ---------------------------------------------------------------------------
 
 export type Profile = {
-  id: string; // = auth.users.id
+  id: string; // → auth.users.id
   role: UserRole;
   full_name: string | null;
   phone: string | null;
-  created_at: string;
+  created_at: string | null;
 };
 
 export type Store = {
   id: string;
-  owner_id: string; // → profiles.id
+  owner_id: string | null; // → auth.users.id
   name: string;
-  category: string | null;
-  phone: string | null;
-  address: string | null;
-  lat: number | null;
-  lng: number | null;
+  category: string;
+  phone: string;
+  address: string;
+  lat: number;
+  lng: number;
   upi_id: string | null;
-  wallet_balance: number;
-  is_verified: boolean;
-  created_at: string;
+  wallet_balance: number | null;
+  is_verified: boolean | null;
+  created_at: string | null;
 };
 
 export type Deal = {
   id: string;
-  store_id: string; // → stores.id
+  store_id: string | null; // → stores.id
   title: string;
-  image_url: string | null;
+  image_url: string;
   original_price: number;
   deal_price: number;
   quantity_available: number;
   tag: string | null;
-  pickup_start: string;
+  pickup_start: string | null;
   pickup_end: string;
-  status: DealStatus;
-  created_at: string;
+  status: DealStatus | null;
+  created_at: string | null;
 };
 
 export type Order = {
   id: string;
-  deal_id: string; // → deals.id
-  store_id: string; // → stores.id
-  customer_id: string; // → profiles.id
+  deal_id: string | null; // → deals.id
+  store_id: string | null; // → stores.id
+  customer_id: string | null; // → auth.users.id
   quantity: number;
   total_amount: number;
   platform_fee: number;
   pickup_code: string;
-  payment_mode: PaymentMode;
-  payment_status: PaymentStatus;
-  order_status: OrderStatus;
-  created_at: string;
+  payment_mode: PaymentMode | null;
+  payment_status: PaymentStatus | null;
+  order_status: OrderStatus | null;
+  created_at: string | null;
 };
 
 export type StoreLedgerEntry = {
   id: string;
-  store_id: string; // → stores.id
-  order_id: string | null; // → orders.id (null for recharges / payouts)
+  store_id: string | null; // → stores.id
+  order_id: string | null; // → orders.id
   type: LedgerEntryType;
   amount: number;
   note: string | null;
-  created_at: string;
+  created_at: string | null;
 };
 
 // ---------------------------------------------------------------------------
@@ -100,48 +108,44 @@ type PartialBy<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
 /** Flattens intersections so editor tooltips and supabase-js see a plain object type. */
 type Simplify<T> = { [K in keyof T]: T[K] };
 
-export type ProfileInsert = Simplify<
-  PartialBy<Profile, 'role' | 'full_name' | 'phone' | 'created_at'>
->;
-export type ProfileUpdate = Simplify<Partial<Omit<Profile, 'id'>>>;
+export type ProfileInsert = Simplify<PartialBy<Profile, 'role' | 'full_name' | 'phone' | 'created_at'>>;
+export type ProfileUpdate = Simplify<Partial<Profile>>;
 
 export type StoreInsert = Simplify<
-  PartialBy<
-    Store,
-    | 'id'
-    | 'category'
-    | 'phone'
-    | 'address'
-    | 'lat'
-    | 'lng'
-    | 'upi_id'
-    | 'wallet_balance'
-    | 'is_verified'
-    | 'created_at'
-  >
+  PartialBy<Store, 'id' | 'owner_id' | 'upi_id' | 'wallet_balance' | 'is_verified' | 'created_at'>
 >;
-export type StoreUpdate = Simplify<Partial<Omit<Store, 'id'>>>;
+export type StoreUpdate = Simplify<Partial<Store>>;
 
 export type DealInsert = Simplify<
-  PartialBy<Deal, 'id' | 'image_url' | 'tag' | 'status' | 'created_at'>
+  PartialBy<Deal, 'id' | 'store_id' | 'tag' | 'pickup_start' | 'status' | 'created_at'>
 >;
-export type DealUpdate = Simplify<Partial<Omit<Deal, 'id'>>>;
+export type DealUpdate = Simplify<Partial<Deal>>;
 
 export type OrderInsert = Simplify<
   PartialBy<
     Order,
-    'id' | 'quantity' | 'platform_fee' | 'payment_mode' | 'payment_status' | 'order_status' | 'created_at'
+    | 'id'
+    | 'deal_id'
+    | 'store_id'
+    | 'customer_id'
+    | 'quantity'
+    | 'payment_mode'
+    | 'payment_status'
+    | 'order_status'
+    | 'created_at'
   >
 >;
-export type OrderUpdate = Simplify<Partial<Omit<Order, 'id'>>>;
+export type OrderUpdate = Simplify<Partial<Order>>;
 
 export type StoreLedgerInsert = Simplify<
-  PartialBy<StoreLedgerEntry, 'id' | 'order_id' | 'note' | 'created_at'>
+  PartialBy<StoreLedgerEntry, 'id' | 'store_id' | 'order_id' | 'note' | 'created_at'>
 >;
-export type StoreLedgerUpdate = Simplify<Partial<Omit<StoreLedgerEntry, 'id'>>>;
+export type StoreLedgerUpdate = Simplify<Partial<StoreLedgerEntry>>;
 
 // ---------------------------------------------------------------------------
 // Supabase `Database` type (same shape as `supabase gen types typescript`)
+// Foreign keys into auth.users (profiles.id, stores.owner_id, orders.customer_id)
+// live in another schema and are not listed under Relationships.
 // ---------------------------------------------------------------------------
 
 export type Database = {
@@ -151,22 +155,13 @@ export type Database = {
         Row: Profile;
         Insert: ProfileInsert;
         Update: ProfileUpdate;
-        // profiles.id → auth.users.id lives in the `auth` schema, so it is not listed here.
         Relationships: [];
       };
       stores: {
         Row: Store;
         Insert: StoreInsert;
         Update: StoreUpdate;
-        Relationships: [
-          {
-            foreignKeyName: 'stores_owner_id_fkey';
-            columns: ['owner_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
-          },
-        ];
+        Relationships: [];
       };
       deals: {
         Row: Deal;
@@ -199,13 +194,6 @@ export type Database = {
             columns: ['store_id'];
             isOneToOne: false;
             referencedRelation: 'stores';
-            referencedColumns: ['id'];
-          },
-          {
-            foreignKeyName: 'orders_customer_id_fkey';
-            columns: ['customer_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
             referencedColumns: ['id'];
           },
         ];
