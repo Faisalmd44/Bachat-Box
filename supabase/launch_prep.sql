@@ -5,7 +5,7 @@
 -- admin_wallet.sql and admin_v2.sql. Safe to re-run.
 --
 --   1. Removes the free MVP self-recharge
---   2. ₹200 welcome credit for every new store (+ ledger entry)
+--   2. (welcome credit now lives in anti_abuse.sql)
 --   3. Makes faisalmd44@gmail.com an admin (if that account exists)
 --   4. Real UPI recharge flow: UPI settings + recharge_requests + admin review
 --
@@ -21,37 +21,10 @@ drop function if exists public.mvp_self_recharge(uuid, numeric);
 
 
 -- -----------------------------------------------------------------------------
--- 2. Welcome credit
--- The BEFORE INSERT trigger from admin_v2.sql forces wallet_balance = 0 for
--- API inserts; this AFTER INSERT trigger then adds the credit and its ledger
--- row. It is SECURITY DEFINER, so it passes the column-protection trigger and
--- can write store_ledger. Existing stores are not credited retroactively.
+-- 2. Welcome credit: moved to anti_abuse.sql (one bonus per device, phone and
+-- account). Kept out of this file so re-running it can't restore the
+-- unrestricted version.
 -- -----------------------------------------------------------------------------
-create or replace function public._stores_welcome_credit()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_credit constant numeric := 200;
-begin
-  update public.stores
-  set wallet_balance = coalesce(wallet_balance, 0) + v_credit
-  where id = new.id;
-
-  insert into public.store_ledger (store_id, type, amount, note)
-  values (new.id, 'wallet_recharge', v_credit, 'Welcome bonus credit');
-
-  return null;
-end;
-$$;
-revoke all on function public._stores_welcome_credit() from public, anon, authenticated;
-
-drop trigger if exists stores_welcome_credit on public.stores;
-create trigger stores_welcome_credit
-  after insert on public.stores
-  for each row execute function public._stores_welcome_credit();
 
 
 -- -----------------------------------------------------------------------------

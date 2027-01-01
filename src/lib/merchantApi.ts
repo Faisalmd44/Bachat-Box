@@ -17,10 +17,23 @@ import type {
 // Stores
 // ---------------------------------------------------------------------------
 
+export class StoreAlreadyExistsError extends Error {}
+
+/** One store per account is enforced by the stores_one_per_owner unique index (anti_abuse.sql). */
 export async function createStore(input: StoreInsert): Promise<Store> {
   const { data, error } = await supabase.from('stores').insert(input).select().single();
-  if (error) throw error;
+  if (error) {
+    if (error.code === '23505') throw new StoreAlreadyExistsError('Your account already has a store.');
+    throw error;
+  }
   return data;
+}
+
+/** Whether a new store from this account, device and phone would get the ₹200 welcome credit. */
+export async function checkWelcomeBonus(deviceId: string, phone: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc('welcome_bonus_available', { p_device_id: deviceId, p_phone: phone });
+  if (error) throw error;
+  return data === true;
 }
 
 // ---------------------------------------------------------------------------
