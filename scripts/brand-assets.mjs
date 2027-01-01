@@ -51,13 +51,27 @@ if (iconSource === LOGO) {
   );
 }
 
-/** Source image resized to fit a box, flattened onto cream (removes any transparency). */
+/**
+ * Multiplies an image with cream. The logo's pure-white background becomes exactly
+ * #FFFDF7, so it blends into the cream canvas with no visible box; darker colours
+ * shift by at most ~3%.
+ */
+async function tintToCream(buffer) {
+  const { width, height } = await sharp(buffer).metadata();
+  return sharp(buffer)
+    .composite([{ input: { create: { width, height, channels: 4, background: CREAM } }, blend: 'multiply' }])
+    .png()
+    .toBuffer();
+}
+
+/** Source image resized to fit a box, flattened and tinted onto cream. */
 async function fitted(source, box) {
-  return sharp(source)
+  const resized = await sharp(source)
     .flatten({ background: CREAM })
     .resize({ width: box, height: box, fit: 'contain', background: CREAM })
     .png()
     .toBuffer();
+  return tintToCream(resized);
 }
 
 /** Square cream canvas with `image` centred on it. */
@@ -84,11 +98,9 @@ await sharp({ create: { width: ICON_SIZE, height: ICON_SIZE, channels: 4, backgr
   .png()
   .toFile(`${OUT}/icon-background.png`);
 
-const splashLogo = await sharp(LOGO)
-  .flatten({ background: CREAM })
-  .resize({ width: SPLASH_LOGO_WIDTH })
-  .png()
-  .toBuffer();
+const splashLogo = await tintToCream(
+  await sharp(LOGO).flatten({ background: CREAM }).resize({ width: SPLASH_LOGO_WIDTH }).png().toBuffer(),
+);
 await (await onCanvas(SPLASH_SIZE, splashLogo)).toFile(`${OUT}/splash.png`);
 
 console.log('Wrote assets/icon-only.png, icon-foreground.png, icon-background.png, splash.png');
