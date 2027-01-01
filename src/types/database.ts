@@ -58,6 +58,8 @@ export type Store = {
   is_verified: boolean | null;
   /** Added by supabase/admin_v2.sql. false = paused by BachatBox. */
   is_active: boolean;
+  /** Added by supabase/anti_abuse.sql: device that created the store (welcome-bonus limit). */
+  device_id: string | null;
   created_at: string | null;
 };
 
@@ -227,7 +229,7 @@ export type ProfileInsert = Simplify<PartialBy<Profile, 'role' | 'full_name' | '
 export type ProfileUpdate = Simplify<Partial<Profile>>;
 
 export type StoreInsert = Simplify<
-  PartialBy<Store, 'id' | 'owner_id' | 'upi_id' | 'wallet_balance' | 'is_verified' | 'is_active' | 'created_at'>
+  PartialBy<Store, 'id' | 'owner_id' | 'upi_id' | 'wallet_balance' | 'is_verified' | 'is_active' | 'device_id' | 'created_at'>
 >;
 export type StoreUpdate = Simplify<Partial<Store>>;
 
@@ -422,6 +424,11 @@ export type Database = {
       admin_recent_orders: {
         Args: { p_status?: OrderStatus | null; p_limit?: number };
         Returns: AdminOrderRow[];
+      };
+      // RPCs defined in supabase/anti_abuse.sql
+      welcome_bonus_available: {
+        Args: { p_device_id: string; p_phone: string };
+        Returns: boolean;
       };
       // RPCs defined in supabase/launch_prep.sql
       get_recharge_info: {

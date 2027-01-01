@@ -105,6 +105,9 @@ export default function WalletPage({ store }: { store: Store }) {
   const lowBalance = balance < LOW_BALANCE_THRESHOLD;
   const storeAgeDays = store.created_at ? (Date.now() - new Date(store.created_at).getTime()) / 86_400_000 : Infinity;
   const showWelcome = storeAgeDays <= WELCOME_BANNER_DAYS && (entries ?? []).some(isWelcomeCredit);
+  // New store, history loaded, but no welcome entry: the device/phone/account had already claimed it.
+  const bonusAlreadyUsed =
+    storeAgeDays <= WELCOME_BANNER_DAYS && entries !== null && !entries.some(isWelcomeCredit);
 
   return (
     <section className="space-y-4 px-4 pb-6 pt-5">
@@ -142,6 +145,14 @@ export default function WalletPage({ store }: { store: Store }) {
             <span className="font-bold">Welcome to BachatBox!</span> We added {formatINR(WELCOME_CREDIT)} free starter
             credit to cover your first commissions.
           </span>
+        </p>
+      )}
+
+      {bonusAlreadyUsed && (
+        <p className="flex items-start gap-2 rounded-xl border border-slate-200/80 bg-white px-3 py-2.5 text-xs text-slate-600 shadow-sm">
+          <Gift className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+          The {formatINR(WELCOME_CREDIT)} welcome credit wasn't added because this device, phone number or account has
+          already used it. Tap Add Balance to top up.
         </p>
       )}
 

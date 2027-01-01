@@ -5,8 +5,8 @@ import { useAuth } from './AuthContext';
 type AdminModeValue = {
   /** null while checking (or when signed out). */
   isAdmin: boolean | null;
-  /** Whether to show the Admin Mode entry point at all. */
-  canSeeAdmin: boolean;
+  /** Show admin-only tools (Admin Mode, Switch Mode). UI only; the server enforces admin rights. */
+  showAdminTools: boolean;
   adminOpen: boolean;
   openAdmin: () => void;
   closeAdmin: () => void;
@@ -15,8 +15,8 @@ type AdminModeValue = {
 };
 
 /**
- * The platform owner's account. Only used to show the Admin Mode button so the owner
- * can reach the setup instructions before being added to public.app_admins.
+ * The platform owner's account. Only used to show admin tools (Admin Mode, Switch Mode) so the
+ * owner can reach the setup instructions before being added to public.app_admins.
  * Real admin rights always come from app_admins, checked server-side in every admin RPC.
  */
 const OWNER_EMAIL = 'faisalmd44@gmail.com';
@@ -50,15 +50,15 @@ export function AdminModeProvider({ children }: { children: ReactNode }) {
   }, [userId, checkKey]);
 
   const isOwnerEmail = user?.email?.trim().toLowerCase() === OWNER_EMAIL;
-  const canSeeAdmin = isAdmin === true || isOwnerEmail;
+  const showAdminTools = isAdmin === true || isOwnerEmail;
 
   const openAdmin = useCallback(() => setAdminOpen(true), []);
   const closeAdmin = useCallback(() => setAdminOpen(false), []);
   const recheckAdmin = useCallback(() => setCheckKey((key) => key + 1), []);
 
   const value = useMemo(
-    () => ({ isAdmin, canSeeAdmin, adminOpen, openAdmin, closeAdmin, recheckAdmin }),
-    [isAdmin, canSeeAdmin, adminOpen, openAdmin, closeAdmin, recheckAdmin],
+    () => ({ isAdmin, showAdminTools, adminOpen, openAdmin, closeAdmin, recheckAdmin }),
+    [isAdmin, showAdminTools, adminOpen, openAdmin, closeAdmin, recheckAdmin],
   );
 
   return <AdminModeContext.Provider value={value}>{children}</AdminModeContext.Provider>;

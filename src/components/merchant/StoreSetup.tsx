@@ -1,9 +1,10 @@
-import { useState, type FormEvent } from 'react';
-import { CheckCircle2, Gift, Loader2, LocateFixed, MapPin, Phone, Store as StoreIcon, Wallet } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { CheckCircle2, Gift, Info, Loader2, LocateFixed, MapPin, Phone, Store as StoreIcon, Wallet } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { STORE_CATEGORIES, type StoreCategory } from '../../lib/catalog';
 import { toMessage } from '../../lib/errors';
-import { createStore } from '../../lib/merchantApi';
+import { getDeviceId } from '../../lib/deviceId';
+import { checkWelcomeBonus, createStore, StoreAlreadyExistsError } from '../../lib/merchantApi';
 import { normalizeIndianMobile } from '../../lib/phone';
 import FormMessage from '../ui/FormMessage';
 import TextField from '../ui/TextField';
@@ -39,6 +40,27 @@ export default function StoreSetup() {
   const [error, setError] = useState<string | null>(null);
   // Set once the row exists, so a failed refresh never leads to a duplicate insert.
   const [storeCreated, setStoreCreated] = useState(false);
+  /** null = not checked yet (or check failed). */
+  const [bonusAvailable, setBonusAvailable] = useState<boolean | null>(null);
+
+  // Re-check welcome-bonus eligibility whenever the phone becomes a valid number.
+  const normalizedPhoneForCheck = normalizeIndianMobile(phone);
+  useEffect(() => {
+    let cancelled = false;
+    setBonusAvailable(null);
+    const timer = window.setTimeout(() => {
+      void getDeviceId()
+        .then((deviceId) => checkWelcomeBonus(deviceId, normalizedPhoneForCheck ?? ''))
+        .then((available) => {
+          if (!cancelled) setBonusAvailable(available);
+        })
+        .catch(() => undefined);
+    }, 400);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [normalizedPhoneForCheck]);
 
   function requestLocation() {
     if (!('geolocation' in navigator)) {
@@ -100,7 +122,9 @@ export default function StoreSetup() {
 
     setSubmitting(true);
     try {
+      const deviceId = await getDeviceId();
       await createStore({
+        device_id: deviceId,
         owner_id: user.id,
         name: name.trim(),
         category,
@@ -112,6 +136,11 @@ export default function StoreSetup() {
       });
       setStoreCreated(true);
     } catch (createError) {
+      if (createError instanceof StoreAlreadyExistsError) {
+        // The account already has a store (e.g. created on another device): just load it.
+        await finish();
+        return;
+      }
       setSubmitting(false);
       setError(toMessage(createError));
       return;
@@ -258,13 +287,23 @@ export default function StoreSetup() {
           </div>
         </div>
 
-        <p className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs text-emerald-800">
-          <Gift className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-          <span>
-            <span className="font-bold">₹200 free starter credit.</span> New store partners get ₹200 in their BachatBox
-            wallet to cover the first platform commissions.
-          </span>
-        </p>
+        {bonusAvailable === false ? (
+          <p className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-800">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+            <span>
+              <span className="font-bold">Starter credit already used.</span> This device, phone number or account has
+              already received the ₹200 welcome credit, so this store starts at ₹0. You can add balance from the Wallet.
+            </span>
+          </p>
+        ) : (
+          <p className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs text-emerald-800">
+            <Gift className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+            <span>
+              <span className="font-bold">₹200 free starter credit.</span> New store partners get ₹200 in their BachatBox
+              wallet to cover the first platform commissions. One per device, phone number and account.
+            </span>
+          </p>
+        )}
 
         {error && <FormMessage tone="error">{error}</FormMessage>}
 
