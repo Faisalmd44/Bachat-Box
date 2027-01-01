@@ -2,9 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Clock, Loader2, LocateOff, MapPin, Package, RefreshCw, SearchX } from 'lucide-react';
 import PickupPassModal from '../../components/customer/PickupPassModal';
 import FormMessage from '../../components/ui/FormMessage';
-import { useAuth } from '../../context/AuthContext';
 import type { StoreCategory } from '../../lib/catalog';
-import { fetchFeedDeals, reserveDeal, DealUnavailableError, type FeedDeal } from '../../lib/customerApi';
+import { fetchFeedDeals, reserveDeal, type FeedDeal } from '../../lib/customerApi';
 import { toMessage } from '../../lib/errors';
 import { discountPercent, formatINR, formatPickupTime } from '../../lib/format';
 import { formatKm, haversineKm } from '../../lib/geo';
@@ -106,7 +105,6 @@ type LiveDealsPageProps = {
 };
 
 export default function LiveDealsPage({ onViewPickups }: LiveDealsPageProps) {
-  const { user } = useAuth();
   const location = useCurrentPosition();
 
   const [deals, setDeals] = useState<FeedDeal[] | null>(null);
@@ -150,11 +148,10 @@ export default function LiveDealsPage({ onViewPickups }: LiveDealsPageProps) {
   }, [deals, filter, userPosition]);
 
   async function handleReserve(deal: FeedDeal) {
-    if (!user) return;
     setReservingId(deal.id);
     setReserveError(null);
     try {
-      const order = await reserveDeal(deal, user.id);
+      const order = await reserveDeal(deal.id);
       const remaining = deal.quantity_available - order.quantity;
       setDeals(
         (current) =>
@@ -165,8 +162,8 @@ export default function LiveDealsPage({ onViewPickups }: LiveDealsPageProps) {
       setPass({ order, deal });
     } catch (error) {
       setReserveError(toMessage(error));
-      // The stock changed under us; show the real numbers.
-      if (error instanceof DealUnavailableError) void load();
+      // Usually means the deal sold out or closed meanwhile; show current stock.
+      void load();
     } finally {
       setReservingId(null);
     }

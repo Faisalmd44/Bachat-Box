@@ -221,7 +221,17 @@ export type Database = {
       };
     };
     Views: { [_ in never]: never };
-    Functions: { [_ in never]: never };
+    // RPCs defined in supabase/functions.sql
+    Functions: {
+      reserve_deal: {
+        Args: { p_deal_id: string };
+        Returns: Order;
+      };
+      verify_pickup: {
+        Args: { p_store_id: string; p_pickup_code: string };
+        Returns: Order;
+      };
+    };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
   };

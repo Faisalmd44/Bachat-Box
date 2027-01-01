@@ -1,7 +1,5 @@
 import { DEAL_IMAGES_BUCKET, supabase } from './supabase';
-import { toMessage } from './errors';
 import { fileExtensionFor } from './image';
-import { roundMoney } from './format';
 import type { Deal, DealInsert, Order, Store, StoreInsert, StoreLedgerEntry } from '../types/database';
 
 // Every function throws on failure; callers turn errors into messages with toMessage().
@@ -68,79 +66,23 @@ export async function markDealSoldOut(storeId: string, dealId: string): Promise<
 export type PickupVerification = {
   order: Order;
   dealTitle: string | null;
-  /** Set when the pickup was completed but the commission step failed. */
-  commissionError: string | null;
 };
 
 /**
- * Completes a reservation given the customer's pickup code:
- *   1. find the store's reserved order with this code
- *   2. mark it picked_up + paid (only if still reserved, so a double tap cannot complete it twice)
- *   3. add a commission_deduct row to store_ledger (amount = platform_fee, stored as a positive number)
- *   4. subtract platform_fee from stores.wallet_balance
- *
- * These are separate requests, not one transaction. If step 3 or 4 fails the
- * pickup still stands and `commissionError` explains what was not recorded.
+ * Completes a reservation with the customer's pickup code via the atomic
+ * `verify_pickup` RPC (supabase/functions.sql): marks the order picked_up + paid,
+ * deducts platform_fee from the wallet and writes the commission_deduct ledger row
+ * in one transaction.
  */
 export async function verifyPickup(storeId: string, pickupCode: string): Promise<PickupVerification> {
-  const { data: matches, error: findError } = await supabase
-    .from('orders')
-    .select('*')
-    .eq('store_id', storeId)
-    .eq('pickup_code', pickupCode)
-    .eq('order_status', 'reserved')
-    .order('created_at', { ascending: false })
-    .limit(2);
-  if (findError) throw findError;
-
-  const [match, secondMatch] = matches;
-  if (!match) throw new Error(`No active reservation found for code ${pickupCode}.`);
-  if (secondMatch) {
-    throw new Error(`Two active reservations share code ${pickupCode}. Check the customer's order in My Pickups.`);
-  }
-
-  const { data: order, error: claimError } = await supabase
-    .from('orders')
-    .update({ order_status: 'picked_up', payment_status: 'paid' })
-    .eq('id', match.id)
-    .eq('order_status', 'reserved')
-    .select()
-    .maybeSingle();
-  if (claimError) throw claimError;
-  if (!order) throw new Error('This order was already completed or cancelled.');
+  const { data: order, error } = await supabase.rpc('verify_pickup', {
+    p_store_id: storeId,
+    p_pickup_code: pickupCode,
+  });
+  if (error) throw error;
 
   const dealTitle = order.deal_id ? await fetchDealTitle(order.deal_id) : null;
-
-  const fee = roundMoney(order.platform_fee);
-  if (fee <= 0) return { order, dealTitle, commissionError: null };
-
-  try {
-    const { error: ledgerError } = await supabase.from('store_ledger').insert({
-      store_id: storeId,
-      order_id: order.id,
-      type: 'commission_deduct',
-      amount: fee,
-      note: `Commission for pickup ${pickupCode}`,
-    });
-    if (ledgerError) throw ledgerError;
-
-    const { data: storeRow, error: readError } = await supabase
-      .from('stores')
-      .select('wallet_balance')
-      .eq('id', storeId)
-      .single();
-    if (readError) throw readError;
-
-    const { error: walletError } = await supabase
-      .from('stores')
-      .update({ wallet_balance: roundMoney((storeRow.wallet_balance ?? 0) - fee) })
-      .eq('id', storeId);
-    if (walletError) throw walletError;
-
-    return { order, dealTitle, commissionError: null };
-  } catch (error) {
-    return { order, dealTitle, commissionError: `Pickup completed, but the commission was not fully recorded: ${toMessage(error)}` };
-  }
+  return { order, dealTitle };
 }
 
 async function fetchDealTitle(dealId: string): Promise<string | null> {

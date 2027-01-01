@@ -9,10 +9,13 @@
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
     "preview": "vite preview",
-    "cap:sync": "npm run build && cap sync"
+    "cap:sync": "npm run build && cap sync",
+    "android:permissions": "node scripts/android-permissions.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "^7.4.0",
     "@capacitor/core": "^7.4.0",
+    "@capacitor/splash-screen": "^7.0.0",
     "@supabase/supabase-js": "^2.50.0",
     "lucide-react": "^0.525.0",
     "react": "^19.1.0",
@@ -27,5 +30,8 @@
     "tailwindcss": "^4.1.11",
     "typescript": "~5.8.3",
     "vite": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=20.19"
   }
 }
