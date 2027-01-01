@@ -1,7 +1,10 @@
-import { useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Eye, EyeOff, Loader2, Lock, Mail, Phone, ShoppingBag, Store, User, type LucideIcon } from 'lucide-react';
 import BachatBoxLogo from '../components/BachatBoxLogo';
+import FormMessage from '../components/ui/FormMessage';
+import TextField from '../components/ui/TextField';
 import { useAuth } from '../context/AuthContext';
+import { normalizeIndianMobile } from '../lib/phone';
 import type { UserRole } from '../types/database';
 
 type AuthMode = 'login' | 'signup';
@@ -12,43 +15,6 @@ const ROLE_OPTIONS: readonly { role: UserRole; label: string; hint: string; icon
   { role: 'customer', label: 'Customer', hint: 'Grab surplus deals nearby', icon: ShoppingBag },
   { role: 'merchant', label: 'Store Partner', hint: 'Sell surplus, cut waste', icon: Store },
 ];
-
-/**
- * Accepts 10-digit Indian mobile numbers, with or without +91 / spaces / dashes.
- * Returns "+91XXXXXXXXXX", or null if the input is not a valid number.
- */
-function normalizeIndianMobile(input: string): string | null {
-  let digits = input.replace(/\D/g, '');
-  if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
-  if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
-  return /^[6-9]\d{9}$/.test(digits) ? `+91${digits}` : null;
-}
-
-type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
-  id: string;
-  label: string;
-  icon: LucideIcon;
-  trailing?: ReactNode;
-};
-
-function TextField({ id, label, icon: Icon, trailing, className = '', ...inputProps }: TextFieldProps) {
-  return (
-    <div>
-      <label htmlFor={id} className="mb-1.5 block text-xs font-medium text-slate-300">
-        {label}
-      </label>
-      <div className="relative">
-        <Icon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
-        <input
-          id={id}
-          className={`w-full rounded-xl border border-slate-700 bg-slate-950 py-3 pl-10 pr-11 text-sm text-slate-100 placeholder:text-slate-600 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500 ${className}`}
-          {...inputProps}
-        />
-        {trailing && <div className="absolute right-1.5 top-1/2 -translate-y-1/2">{trailing}</div>}
-      </div>
-    </div>
-  );
-}
 
 export default function AuthPage() {
   const { signIn, signUp } = useAuth();
@@ -233,16 +199,8 @@ export default function AuthPage() {
             }
           />
 
-          {error && (
-            <p role="alert" className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-400 ring-1 ring-red-500/30">
-              {error}
-            </p>
-          )}
-          {notice && (
-            <p role="status" className="rounded-lg bg-amber-400/10 px-3 py-2 text-sm text-amber-400 ring-1 ring-amber-400/30">
-              {notice}
-            </p>
-          )}
+          {error && <FormMessage tone="error">{error}</FormMessage>}
+          {notice && <FormMessage tone="info">{notice}</FormMessage>}
 
           <button
             type="submit"

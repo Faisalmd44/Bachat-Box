@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { AlertTriangle, ClipboardCheck, CirclePlus, Flame, ShoppingBag, Store as StoreIcon, Wallet } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, Flame, ShoppingBag, Store as StoreIcon } from 'lucide-react';
 import AppHeader from './components/AppHeader';
 import BachatBoxLogo from './components/BachatBoxLogo';
 import BottomNav from './components/BottomNav';
+import StoreSetup from './components/merchant/StoreSetup';
 import SplashScreen from './components/SplashScreen';
 import { useAuth } from './context/AuthContext';
+import { storeCategoryLabel } from './lib/catalog';
 import {
   CUSTOMER_TABS,
   DEFAULT_CUSTOMER_TAB,
@@ -14,6 +16,9 @@ import {
   type MerchantTab,
 } from './lib/navigation';
 import AuthPage from './pages/AuthPage';
+import OrdersVerifyPage from './pages/merchant/OrdersVerifyPage';
+import PostDealPage from './pages/merchant/PostDealPage';
+import WalletPage from './pages/merchant/WalletPage';
 import PlaceholderPage from './pages/PlaceholderPage';
 import ProfilePage from './pages/ProfilePage';
 
@@ -53,43 +58,30 @@ function MerchantView() {
   const { store } = useAuth();
   const [tab, setTab] = useState<MerchantTab>(DEFAULT_MERCHANT_TAB);
 
+  // Every merchant tab needs a store, so set one up before showing the tabs.
+  if (!store) {
+    return (
+      <main className="mx-auto w-full max-w-md flex-1">
+        <StoreSetup />
+      </main>
+    );
+  }
+
   return (
     <>
       <main className="mx-auto w-full max-w-md flex-1 pb-24">
-        {store ? (
-          <p className="mx-4 mt-4 flex items-center gap-2 text-sm text-slate-300">
-            <StoreIcon className="h-4 w-4 text-amber-400" aria-hidden="true" />
-            <span className="truncate font-semibold text-white">{store.name}</span>
-            {store.is_verified && <span className="text-xs text-amber-400">Verified</span>}
-          </p>
-        ) : (
-          <div className="mx-4 mt-4 flex gap-3 rounded-xl bg-amber-400/10 p-3 text-sm text-amber-400 ring-1 ring-amber-400/30">
-            <StoreIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <p>No store is linked to your account yet. Store setup is coming in a later step.</p>
-          </div>
-        )}
+        <p className="mx-4 mt-4 flex items-center gap-2 text-sm text-slate-300">
+          <StoreIcon className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+          <span className="truncate font-semibold text-white">{store.name}</span>
+          <span className="shrink-0 text-xs text-slate-500">{storeCategoryLabel(store.category)}</span>
+          {store.is_verified && (
+            <BadgeCheck className="h-4 w-4 shrink-0 text-amber-400" aria-label="Verified store" />
+          )}
+        </p>
 
-        {tab === 'post-deal' && (
-          <PlaceholderPage
-            icon={CirclePlus}
-            title="Post a Deal"
-            description="List surplus items with a deal price, quantity and pickup window."
-          />
-        )}
-        {tab === 'orders' && (
-          <PlaceholderPage
-            icon={ClipboardCheck}
-            title="Orders & Verify"
-            description="See incoming reservations and verify customer pickup codes at the counter."
-          />
-        )}
-        {tab === 'wallet' && (
-          <PlaceholderPage
-            icon={Wallet}
-            title="Wallet"
-            description="Your balance, commission deductions, recharges and payouts."
-          />
-        )}
+        {tab === 'post-deal' && <PostDealPage store={store} onViewDeals={() => setTab('orders')} />}
+        {tab === 'orders' && <OrdersVerifyPage store={store} />}
+        {tab === 'wallet' && <WalletPage store={store} />}
       </main>
       <BottomNav items={MERCHANT_TABS} active={tab} onChange={setTab} />
     </>
